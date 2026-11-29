@@ -10,8 +10,8 @@ import './campus-attendance.css';
 
 type Request=<T>(path:string,data?:unknown)=>Promise<T>;
 
-export default function CampusAttendance({campusId,request,canMark,onDirtyChange}:{
- campusId:string;request:Request;canMark:boolean;onDirtyChange:(dirty:boolean)=>void;
+export default function CampusAttendance({campusId,request,canMark,onDirtyChange,onOpenPlanner}:{
+ onOpenPlanner?:(groupId:string)=>void;campusId:string;request:Request;canMark:boolean;onDirtyChange:(dirty:boolean)=>void;
 }){
  const today=chinaDay();
  const [day,setDay]=useState(today);
@@ -127,7 +127,7 @@ export default function CampusAttendance({campusId,request,canMark,onDirtyChange
   {error&&<p role="alert" className="notice">{error}{!rows&&<> <button type="button" onClick={()=>setRetry(value=>value+1)}><UiText text="Retry 重试"/></button></>}</p>}
   {rows&&!rows.length&&<p><UiText text="No students on your HT roster yet. HT 名单中暂无学生。"/></p>}
   {rows?.length&&!visible?.length?<p><UiText text="No students match your search. 未找到匹配的学生。"/></p>:null}
-  {!!visible?.some(row=>row.groupId)&&<details className="attendance-group-topics" open><summary><UiText text="Current group lessons 班级当前课程"/></summary>{[...new Map(visible.filter(row=>row.groupId).map(row=>[row.groupId!,row.groupName])).entries()].map(([id,name])=><div key={id}><strong>{name}</strong><AttendanceCurrentLesson groupId={id}/></div>)}</details>}
+  {!!visible?.some(row=>row.groupId)&&<details className="attendance-group-topics" open><summary><UiText text="Current group lessons 班级当前课程"/></summary>{[...new Map(visible.filter(row=>row.groupId).map(row=>[row.groupId!,row.groupName])).entries()].map(([id,name])=><div key={id}><strong>{name}</strong><div className="attendance-planner-entry"><AttendanceCurrentLesson groupId={id}/>{onOpenPlanner&&<button type="button" disabled={saving} onClick={()=>onOpenPlanner(id)}><UiText text="Lesson planner 备课"/></button>}</div></div>)}</details>}
   {!!rows?.length&&<form onSubmit={event=>{event.preventDefault();void save()}}>
    <fieldset disabled={!canMark||saving}>
     <div className="campus-attendance-columns" aria-hidden="true"><span><UiText text="Student 学生"/></span><span><UiText text="Attendance 出勤"/></span><span><UiText text="Classes attended 参加的课程"/></span></div>

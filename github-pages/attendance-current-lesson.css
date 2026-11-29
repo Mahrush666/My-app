@@ -2,3 +2,5 @@
 .daily-classes>button.selected .attendance-current-topic,.daily-classes>button.selected .attendance-current-topic time,.daily-classes>button.selected .attendance-topic-label{color:inherit}
 
 .teacher-class-row .attendance-current-topic{font-size:.8rem;gap:.15rem .4rem;margin-top:.25rem}.teacher-class-row .attendance-current-topic strong{font-size:inherit;font-weight:500;white-space:normal;overflow-wrap:anywhere}.teacher-class-row .attendance-current-topic time{font-size:.75rem}
+
+.attendance-planner-entry{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .8rem;margin:0 0 .7rem}.attendance-planner-entry>.attendance-current-topic{flex:1 1 220px}.attendance-planner-entry>button{flex:0 0 auto;font-size:.875rem;min-height:36px}.attendance-group-topics .attendance-planner-entry{margin:0}

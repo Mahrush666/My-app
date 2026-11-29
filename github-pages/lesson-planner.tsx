@@ -51,13 +51,13 @@ function NewBookDialog({books,onSave,onClose}:{books:string[];onSave:(name:strin
   </form>
  </dialog>;
 }
-export default function LessonPlanner({groups,request,onDirtyChange}:{groups:Group[];request:Request;onDirtyChange?:(dirty:boolean)=>void}){
+export default function LessonPlanner({groups,request,onDirtyChange,initialGroupId}:{groups:Group[];request:Request;onDirtyChange?:(dirty:boolean)=>void;initialGroupId?:string}){
  const {t}=useTeacherText();
  const [openBlock,setOpenBlock]=useState('');
  const [addingBook,setAddingBook]=useState(false);
  const [inlineResource,setInlineResource]=useState<{planId:string;blockId:string;resource:PlannerResource}|null>(null);
  const [records,setRecords]=useState<PlannerRecord[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const [view,setView]=useState<'curriculum'|'library'|'profiles'>('curriculum'),[groupId,setGroup]=useState(groups[0]?.id||''),[book,setBook]=useState('ACT2'),[unit,setUnit]=useState(1),[lessonId,setLesson]=useState('');
+ const [view,setView]=useState<'curriculum'|'library'|'profiles'>('curriculum'),[groupId,setGroup]=useState(groups.some(g=>g.id===initialGroupId)?initialGroupId!:groups[0]?.id||''),[book,setBook]=useState('ACT2'),[unit,setUnit]=useState(1),[lessonId,setLesson]=useState('');
  const [draft,setDraft]=useState<PlannerRecord|null>(null),[dirty,setDirty]=useState(false),[resourceDetail,setResourceDetail]=useState<PlannerResource|null>(null),[search,setSearch]=useState(''),[resourceKind,setResourceKind]=useState('all'),[template,setTemplate]=useState<'integrated'|'phonics'|'review'>('integrated');
  const requestRef=useRef(request);requestRef.current=request;const dirtyCallback=useRef(onDirtyChange);dirtyCallback.current=onDirtyChange;
  const all=merged(records),profiles=all.filter((r):r is PlannerProfile=>r.kind==='profile'),resources=all.filter((r):r is PlannerResource=>r.kind==='resource');
@@ -66,7 +66,7 @@ export default function LessonPlanner({groups,request,onDirtyChange}:{groups:Gro
  const officialDraft=draft?.kind==='plan'&&isOfficialPlan(draft)?draft:null;
  const profile=profiles.find(p=>p.id===progress?.profileId),units=plannerUnits(book,lessons,all),books=plannerBooks(lessons,all);
  const suggested=plannerSuggestion(book,unit);
- useEffect(()=>{let live=true;requestRef.current<{records:PlannerRecord[]}>('/lesson-planner').then(d=>{if(live){setRecords(d.records);setLoaded(true);const p=d.records.find((r):r is PlannerProgress=>r.kind==='progress'&&r.groupId===groups[0]?.id);if(p){setBook(p.book);setUnit(p.unit);setLesson(p.lessonId)}}}).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[]);
+ useEffect(()=>{let live=true;requestRef.current<{records:PlannerRecord[]}>('/lesson-planner').then(d=>{if(live){setRecords(d.records);setLoaded(true);const p=d.records.find((r):r is PlannerProgress=>r.kind==='progress'&&r.groupId===(groups.some(g=>g.id===initialGroupId)?initialGroupId:groups[0]?.id));if(p){setBook(p.book);setUnit(p.unit);setLesson(p.lessonId)}}}).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[]);
  useEffect(()=>{dirtyCallback.current?.(dirty||!!inlineResource||addingBook);const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=''};if(dirty||inlineResource||addingBook)window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty,inlineResource,addingBook]);
  useEffect(()=>()=>dirtyCallback.current?.(false),[]);
  useEffect(()=>{if(!groups.some(g=>g.id===groupId)){setGroup(groups[0]?.id||'');setLesson('')}},[groups,groupId]);

@@ -69,6 +69,7 @@ export default function Classroom({onExit}:{onExit:()=>void}){
  const loadSequence=useRef(0);
  const [staffInvite,setStaffInvite]=useState(new URLSearchParams(location.search).get('teacher-invite')||'');
  const [dashboardMeeting,setDashboardMeeting]=useState<ClassMeeting|undefined>();
+ const [plannerGroupId,setPlannerGroupId]=useState('');
  const [attendanceDirty,setAttendanceDirty]=useState(false);
  function leaveAttendance(){return !attendanceDirty||confirm('Changes have not been saved. Leave without saving? 尚未保存，确定离开？')}
  const [teacherTab,setTeacherTab]=useState<'home'|'students'|'attendance'|'assignments'|'teachers'|'reports'|'rewards'|'planner'>(()=>new URLSearchParams(location.search).has('reward-campus')?'rewards':'home');
@@ -174,8 +175,8 @@ export default function Classroom({onExit}:{onExit:()=>void}){
  {teacherTab==='rewards'&&<Suspense fallback={<p role="status"><UiText text="Loading rewards… 正在加载奖励…"/></p>}><RewardCampus campuses={teacher.campuses||[]} groups={teacher.allGroups||teacher.groups}
   activeCampus={owner?campus:(teacher.access?.campusId||'main')} owner={owner} request={api}/></Suspense>}
  {teacherTab==='reports'&&<><button onClick={()=>setTeacherTab('home')}><UiText text={"← Overview 返回主页"}/></button><WeeklyHomeworkReports key={campus} groups={teacher.groups} children={teacher.children} assignments={teacher.assignments} reports={teacher.reports} request={api}/></>}
- {teacherTab==='planner'&&can('materials')&&<Suspense fallback={<p>Loading lesson planner…</p>}><LessonPlanner key={campus} groups={teacher.groups} request={api} onDirtyChange={setAttendanceDirty}/></Suspense>}
- {teacherTab==='attendance'&&<Attendance key={htCampusId||campus} htCampusId={htCampusId} onDirtyChange={setAttendanceDirty} initialMeeting={dashboardMeeting} groups={teacher.groups} children={teacher.children} request={(path,data)=>api(path+(path.startsWith('/calendar?')?'&campus='+encodeURIComponent(campus):''),data)} canMark={can('attendance')} canSchedule={can('schedule')} canReward={can('rewards')}/>}
+ {teacherTab==='planner'&&can('materials')&&<Suspense fallback={<p>Loading lesson planner…</p>}><LessonPlanner key={campus+':'+plannerGroupId} initialGroupId={plannerGroupId} groups={teacher.groups} request={api} onDirtyChange={setAttendanceDirty}/></Suspense>}
+ {teacherTab==='attendance'&&<Attendance key={htCampusId||campus} htCampusId={htCampusId} onDirtyChange={setAttendanceDirty} initialMeeting={dashboardMeeting} groups={teacher.groups} children={teacher.children} request={(path,data)=>api(path+(path.startsWith('/calendar?')?'&campus='+encodeURIComponent(campus):''),data)} canMark={can('attendance')} canSchedule={can('schedule')} canReward={can('rewards')} onOpenPlanner={can('materials')?(id=>{if(!leaveAttendance())return;setPlannerGroupId(id);setTeacherTab('planner');setError('');setNotice('')}):undefined}/>}
  {teacherTab==='students'&&<TeacherClassDirectory groups={teacher.groups} children={teacher.children}
   assignments={teacher.assignments} reports={teacher.reports} campuses={teacher.campuses} showCampus={owner&&campus==='all'}
   dailyGroups={teacher.dailyGroups||[]} canSetDailyPractice={can('assignments')} onDailyPracticeChange={changeDailyPractice}

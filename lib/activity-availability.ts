@@ -4,6 +4,7 @@ import {isSentenceLesson} from './sentence-lesson';
 import type {ActivityId} from './unit-activities';
 import type {Lesson} from '../github-pages/lessons';
 export function supportsActivity(activity:ActivityId,lesson:Pick<Lesson,'words'|'videos'|'story'|'readings'|'readingStory'|'sentencePractice'>&{id?:string;allowedActivities?:ActivityId[]}){
+ if(lesson.id==='pu1-u8-reading-p1'&&!['look-listen','sound-picture','picture-listen','word-choice','word-sound','sound-word'].includes(activity))return false;
  if(activity==='dungeon')return lesson.words.length>=4&&beehiveActivityAllowed(lesson.id,'reactor')&&(!lesson.allowedActivities||lesson.allowedActivities.some(a=>['reactor','word-choice','sound-picture','picture-listen','word-sound','sound-word'].includes(a)));
  if(!beehiveActivityAllowed(lesson.id,activity))return false;
  if(lesson.allowedActivities&&!lesson.allowedActivities.includes(activity))return false;

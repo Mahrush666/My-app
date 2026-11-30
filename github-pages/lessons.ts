@@ -1,3 +1,4 @@
+import {powerUp1Unit8ReadingPart1} from './pu1-u8-reading-p1';
 import {starterUnit9Lesson4} from './pu-starter-u9-lesson4';
 import {starterUnit9Lesson3} from './pu-starter-u9-lesson3';
 import {phonicsBasicsPairs} from './phonics-basics';
@@ -102,6 +103,7 @@ export const lessons: Lesson[] = ([
  powerUp1Unit8Lesson2,
  powerUp1Unit8Lesson3,
  powerUp1Unit8Lesson4,
+ powerUp1Unit8ReadingPart1,
  powerUp1Unit8Lesson5,
  powerUp1Unit9Vocabulary,
  powerUp1Unit9Reading,

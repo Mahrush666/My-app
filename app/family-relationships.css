@@ -1,0 +1,15 @@
+.learning-app .family-relationships-practice .picture-prompt{height:auto;max-width:430px;margin:12px auto;padding:4px;display:block}
+.learning-app .family-relationships-practice .picture-prompt img{width:100%;height:auto;max-height:none;object-fit:contain}
+.family-relationships-practice .reading-scene{max-width:600px;margin-left:auto;margin-right:auto}
+.family-relationships-practice .action-picture-choices img{height:auto;max-height:none;width:100%}
+.family-relationships-practice .action-picture-choices button{align-self:start}
+.family-relationships-practice .action-practice[data-mode="look-listen"]{display:flex;flex-direction:column}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.quiz-top{order:0}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-written-word{order:1;margin:12px 0}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.action-listen{order:2;align-self:center}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-question{order:3;align-self:center}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-prompt{order:4}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-instruction{order:5}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.feedback{order:6}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.action-card-navigation{order:7}
+.family-relationships-practice .story-listening-pictures.story-order-pictures img{height:auto;max-height:none;aspect-ratio:auto}

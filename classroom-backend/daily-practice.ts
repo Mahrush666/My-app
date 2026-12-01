@@ -124,7 +124,18 @@ export async function dailyPractice(db:D1Database,child:Child,now:number){
  const tasks=shuffle(selected.slice(0,12));const id=crypto.randomUUID();await db.prepare('INSERT OR IGNORE INTO daily_runs VALUES(?,?,?,?,?,?,0)').bind(id,child.id,child.group_id,day,JSON.stringify(tasks),now).run();
  run=await findRun();
  }
- const answers=await db.prepare('SELECT DISTINCT task_id FROM daily_answers WHERE run_id=? AND correct=1').bind(run!.id).all<{task_id:string}>();return {enabled:true,day,id:run!.id,tasks:(JSON.parse(run!.tasks) as DailyTask[]).map(task=>{const recordings=lessons.find(l=>l.id===task.unitId)?.readingStory?.recordings;return recordings?{...task,recording:recordings[task.listen||'']||task.recording,options:task.options?.map(option=>({...option,recording:recordings[option.text]||option.recording}))}:task}),done:answers.results.map(a=>a.task_id),finished:Number(run!.finished_at)>0};
+ const answers=await db.prepare('SELECT DISTINCT task_id FROM daily_answers WHERE run_id=? AND correct=1').bind(run!.id).all<{task_id:string}>();return {enabled:true,day,id:run!.id,tasks:(JSON.parse(run!.tasks) as DailyTask[]).map(task=>{
+  const story=lessons.find(l=>l.id===task.unitId)?.readingStory,recordings=story?.recordings;
+  if(!recordings)return task;
+  const current=task.activity==='story-quiz'?story.questions.find(q=>q.id===task.wordId&&!q.mission):undefined;
+  // Refresh presentation only when the saved answers still match the current question.
+  const question=current&&current.options[current.answer]===task.expected&&task.options?.every(o=>current.options.includes(o.text))?current:undefined;
+  const listen=question?.listenOnly?question.text:task.listen;
+  return {...task,listen,
+   image:question?(question.listenOnly?question.picture:question.picture||story.scenes.find(s=>s.id===question.scene)?.image):task.image,
+   recording:recordings[listen||question?.text||'']||task.recording,
+   options:task.options?.map(option=>({...option,image:question?.optionImages?.[question.options.indexOf(option.text)]||option.image,recording:recordings[option.text]||option.recording}))};
+ }),done:answers.results.map(a=>a.task_id),finished:Number(run!.finished_at)>0};
 }
 export async function answerDaily(db:D1Database,child:Child,now:number,data:{runId?:unknown;taskId?:unknown;answer?:unknown;eventId?:unknown}){
  const [enabled,run,archived]=await Promise.all([

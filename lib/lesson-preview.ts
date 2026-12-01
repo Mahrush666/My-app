@@ -13,7 +13,7 @@ export function previewItems(lesson:Lesson,activity:ActivityId):PreviewItem[]{
   const mission=q.mission?.kind==='volcano'?q.mission:undefined;
   const pictures=q.optionImages||mission?.choices;
   return {
-   id:q.id,title:q.text,image:q.listenOnly?q.picture:mission?.object||mission?.choices?.[q.answer]||scene,
+   id:q.id,title:q.text,image:q.listenOnly?q.picture:q.picture||mission?.object||mission?.choices?.[q.answer]||scene,
    choices:q.options,correct:q.options[q.answer],text:[q.explanation],
    images:pictures?.map((src,j)=>({src,label:q.options[j]})),sourceIndex:i,
   };

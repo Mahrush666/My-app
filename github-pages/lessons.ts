@@ -4,6 +4,7 @@ import {starterUnit9Lesson3} from './pu-starter-u9-lesson3';
 import {phonicsBasicsPairs} from './phonics-basics';
 import {sportsActionsDungeon} from './sports-actions-dungeon';
 import {play1Unit5Lesson1,play1Unit5Lesson2} from './play1-u5';
+import {act3Unit8Lesson1,act3Unit8Lesson2} from './act3-u8';
 import {act3Unit7Lesson5} from './act3-u7-lesson5';
 import {smartPhonics2Unit4} from './smart-phonics2-u4';
 import {smartPhonics2Unit5} from './smart-phonics2-u5';
@@ -75,6 +76,7 @@ export const lessons: Lesson[] = ([
  act3Unit7Lesson4,
  act3Unit7Lesson41,
  act3Unit7Lesson5,
+ act3Unit8Lesson1,act3Unit8Lesson2,
  play2Unit4Lesson1,
  play2Unit4Lesson2,
  play2Unit4Lesson21,

@@ -80,7 +80,7 @@ export async function dailyPractice(db:D1Database,child:Child,now:number){
    activity,wordId:q.id,kind:pictures?'pictures':listening?'audio-options':'written',
    prompt:listening?'Listen and choose. 听一听，选一选。':q.text,
    listen:listening?q.text:undefined,recording:lesson.readingStory?.recordings?.[q.text],
-   image:q.listenOnly?q.picture:volcano?.object||scene?.image,
+   image:q.listenOnly?q.picture:q.picture||volcano?.object||scene?.image,
    expected:q.options[q.answer],
    options:shuffle(q.options.map((text,i)=>({id:String(i),text,image:pictures?.[i],recording:lesson.readingStory?.recordings?.[text]}))),
   });

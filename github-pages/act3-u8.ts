@@ -33,7 +33,7 @@ const speaking=(foods:typeof restaurantFoods,lesson:number)=>foods.map(food=>({
 }));
 const preferenceStory:IllustratedReading={
  title:'What do you like to eat?',recordings,
- audio:'lesson-audio/act3-u8/lesson-1-dialogue.mp3',audioLabel:'Listen to the dialogue 听对话',
+ audio:'lesson-audio/act3-u8/jenny-v2/lesson-1-dialogue.mp3',audioLabel:'Listen to the dialogue 听对话',
  scenes:[
   {id:'act3-u8-l1-cupcakes',label:'I like cupcakes',image:picture('cupcakes'),full:['What do you like to eat?','I like cupcakes.'],easy:['What do you like to eat?','I like cupcakes.']},
   {id:'act3-u8-l1-ice-cream',label:'I like ice cream',image:picture('ice-cream'),full:['How about you?','I like ice cream.'],easy:['How about you?','I like ice cream.']},
@@ -71,7 +71,7 @@ const orders:IllustratedReading['questions']=newFoods.map((food,i)=>{
 const restaurantStory:IllustratedReading={
  title:'At the restaurant',recordings,quizTitle:'Food practice 食物练习',quizInstruction:'Listen, choose and say. 听一听，选一选，说一说。',
  roundIntro:'Sort foods, listen for the right sentence, then order politely. Practise one round at a time. 先分类，再听句子，最后练习点餐；可以分次完成。',
- audio:'lesson-audio/act3-u8/lesson-2-dialogue.mp3',audioLabel:'Listen to the restaurant dialogue 听餐厅对话',
+ audio:'lesson-audio/act3-u8/jenny-v2/lesson-2-dialogue.mp3',audioLabel:'Listen to the restaurant dialogue 听餐厅对话',
  scenes:[
   {id:'act3-u8-l2-welcome',label:'Welcome to the restaurant',image:picture('restaurant-welcome'),full:['Welcome!','Hello!'],easy:['Welcome!','Hello!']},
   {id:'act3-u8-l2-order',label:'Ordering a hamburger',image:picture('restaurant-order'),full:['What do you want to eat?','Can I have a hamburger, please?'],easy:['What do you want to eat?','Can I have a hamburger, please?']},

@@ -38,7 +38,7 @@ export default function SpellingPractice({persist=true,hideFinalStepNumber=false
  return <section className="spelling-practice"><div className="quiz-top"><button disabled={saving} onClick={()=>{stopSpeaking();setRound(null)}}>← Rounds 返回</button><span>Round {round+1} · {step+1}/{group.length*5}</span></div>
  {hideFinalStepNumber&&stage===4?<p>Listen and spell 听音拼写</p>:<p>Step {stage+1}/5 · {stage===0?'Look and build 看词拼写':'Fill the gaps 补全单词'}</p>}
  {word.picture?<img className="spelling-picture" src={publicAsset(word.picture)} alt=""/>:<div className="word-emoji" aria-hidden="true">{word.icon}</div>}
- <button className="action-listen" onClick={()=>speak(word.en)} aria-label="Listen to the word"><Volume2/> Listen 听一听</button>
+ <button className="action-listen" onClick={()=>speak(word.en,word.recording)} aria-label="Listen to the word"><Volume2/> Listen 听一听</button>
  {stage===0&&<h2 className="spelling-model">{word.en}</h2>}
  {parts&&<div className="spelling-slots" aria-label="Word to complete">
   {parts.map((part,position)=>{

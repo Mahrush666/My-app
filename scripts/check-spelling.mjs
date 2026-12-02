@@ -21,8 +21,8 @@ console.log('PASS: five spelling stages, repeated letters, short words, phrases,
 await build({stdin:{contents:"export {lessons} from './github-pages/lessons';export {supportsActivity} from './lib/activity-availability';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',outfile:'.wrangler/spelling-test/scope.mjs'});
 const {lessons,supportsActivity}=await import('../.wrangler/spelling-test/scope.mjs');
 for(const lesson of lessons.filter(l=>l.book==='Power Up 1')){
- const vocabulary=lesson.id.includes('-vocabulary');
+ const vocabulary=lesson.id.includes('-vocabulary')||lesson.id.startsWith('pu1-extra-spelling-');
  assert.equal(supportsActivity('spell',lesson),vocabulary,lesson.id);
  assert.equal(lesson.defaultActivities.includes('spell'),vocabulary,lesson.id);
 }
-console.log('PASS: Power Up 1 spelling is offered only for vocabulary lessons.');
+console.log('PASS: Power Up 1 spelling is offered only for vocabulary lessons and explicit spelling extras.');

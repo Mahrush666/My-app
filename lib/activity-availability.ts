@@ -10,7 +10,7 @@ export function supportsActivity(activity:ActivityId,lesson:Pick<Lesson,'words'|
  if(lesson.allowedActivities&&!lesson.allowedActivities.includes(activity))return false;
  if(isSentenceLesson(lesson.id))return ['look-listen','word-choice','sound-picture','sentence-build'].includes(activity)&&lesson.words.length>0;
  if(activity==='sentence-build')return isListeningSentenceLesson(lesson.id)&&Boolean(lesson.sentencePractice?.length);
- if(activity==='spell'&&lesson.id?.startsWith('pu1-'))return lesson.id.includes('-vocabulary')&&lesson.words.length>0;
+ if(activity==='spell'&&lesson.id?.startsWith('pu1-'))return (lesson.id.includes('-vocabulary')||lesson.id.startsWith('pu1-extra-spelling-'))&&lesson.words.length>0;
  if(activity==='story-quiz')return Boolean(lesson.readingStory?.questions.length);
  if(activity==='story-order')return Boolean(lesson.readingStory?.orders.length);
  if(activity==='sentence-speak')return Boolean(lesson.sentencePractice?.length)||lesson.words.some(w=>w.sentence?.trim().split(/\s+/).length>1);

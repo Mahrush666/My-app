@@ -1,0 +1,32 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {build} from 'esbuild';import {mkdtemp} from 'node:fs/promises';import {tmpdir} from 'node:os';import {pathToFileURL} from 'node:url';import {localDatabase} from '../supabase/classroom/test-adapter.mjs';import {handle} from '../dist-classroom/worker.mjs';
+const temp=await mkdtemp(tmpdir()+'/wordquest-ck-');await build({stdin:{contents:"export {powerUp1ExtraCOrK,powerUp1ExtraKOrCk,spellingRules} from './github-pages/pu1-spelling-extras';export {checkStoryAnswer} from './lib/illustrated-reading';export {supportsActivity} from './lib/activity-availability';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:temp+'/catalog.mjs'});const {powerUp1ExtraCOrK:l1,powerUp1ExtraKOrCk:l2,spellingRules,checkStoryAnswer,supportsActivity}=await import(pathToFileURL(temp+'/catalog.mjs'));
+test('Power Up extras distinguish initial C/K, immediate short vowels, vowel teams and silent e; all bilingual media available',()=>{
+ const cow=l1.readingStory.questions.find(q=>q.id==='pu1-ck-initial-sentence-cow');assert.equal(l1.readingStory.recordings[cow.text],l1.readingStory.recordings['The cow is big.']);
+ const rock=l2.readingStory.questions.find(q=>q.id==='pu1-ck-ending-sentence-rock');assert.equal(l2.readingStory.recordings[rock.text],l2.readingStory.recordings['The rock is big.']);
+ assert.equal(l1.words.length,13);assert.equal(l2.words.length,15);assert.equal(l1.readingStory.questions.length,26);assert.equal(l2.readingStory.questions.length,28);
+ for(const l of [l1,l2]){assert.equal(l.book,'Power Up 1');assert(l.unit.extra);assert(l.unit.title.startsWith('Extra'));assert(supportsActivity('spell',l));for(const a of l.defaultActivities)assert(supportsActivity(a,l));
+ for(const w of l.words)for(const p of [w.picture,w.recording,w.sentenceRecording])assert(fs.statSync('public/'+p).size>1000,p);
+ for(const s of l.readingStory.scenes){assert(fs.existsSync('public/'+s.image));assert(s.full.some(t=>/[\u4e00-\u9fff]/.test(t)),'Each rule has Chinese explanation');for(const t of s.full)assert(fs.statSync('public/'+l.readingStory.recordings[t]).size>1000,t)}
+ for(const q of l.readingStory.questions){assert(q.answer>=0&&q.answer<q.options.length);assert.equal(new Set(q.options).size,q.options.length);assert(checkStoryAnswer(l.readingStory,'story-quiz',q.id,String(q.answer)));assert.equal(checkStoryAnswer(l.readingStory,'story-quiz',q.id,String((q.answer+1)%q.options.length)),false);for(const t of [q.text,q.explanation,...q.options])assert(fs.statSync('public/'+l.readingStory.recordings[t]).size>1000,t)}
+ assert.equal(new Set(l.readingStory.rounds.flatMap(r=>r.questionIds)).size,l.readingStory.questions.length);
+ }
+ for(const en of ['milk','desk','book','look']){const q=l2.readingStory.questions.find(q=>q.id==='pu1-ck-ending-fill-'+en);assert.equal(q.options[q.answer],'k')}
+ for(const en of ['back','duck','sock','neck','rock','pick','pack','crack','chick']){const q=l2.readingStory.questions.find(q=>q.id==='pu1-ck-ending-fill-'+en);assert.equal(q.options[q.answer],'ck')}
+ for(const en of ['make','bike']){assert(!l2.readingStory.questions.some(q=>q.id==='pu1-ck-ending-fill-'+en));const q=l2.readingStory.questions.find(q=>q.id==='pu1-ck-silent-e-'+en);assert.equal(q.options[q.answer],en);assert(q.explanation.includes('保留 e'))}
+ assert.equal(l1.readingStory.questions.find(q=>q.id.endsWith('extension-crown')).options[0],'c');assert.equal(l1.readingStory.questions.find(q=>q.id.endsWith('extension-sky')).answer,1);
+ assert(spellingRules.find(r=>r.id==='ck-rule').chinese.includes('单音节'));assert(spellingRules.find(r=>r.id==='ck-rule').chinese.includes('紧挨'));
+ assert(!supportsActivity('spell',{id:'pu1-u8-reading-p1',words:l1.words,readings:[]}));
+});
+test('Both extra spelling classes are assignable; quiz answers are checked and all five spelling stages count',async()=>{
+ const DB=await localDatabase(),origin='https://mahrush666.github.io';async function api(path,data,token,status=200){const r=await handle(new Request('https://classroom.test'+path,{method:data===undefined?'GET':'POST',headers:{Origin:origin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:data===undefined?undefined:JSON.stringify(data)}),{DB,ALLOWED_ORIGINS:origin,TEACHER_PASSWORD:'sample-password'});const d=await r.json();assert.equal(r.status,status,JSON.stringify(d));return d}
+ try{const teacher=(await api('/teacher-login',{password:'sample-password'})).token;for(const l of [l1,l2]){
+ const group=(await api('/groups',{name:l.lessonTitle},teacher)).id,child=(await api('/teacher-students',{groupId:group,names:['Spelling learner']},teacher)).students[0].id;const access=(await api('/student-link',{childId:child},teacher)).access,student=(await api('/student-login',{access})).token;
+ const assignment=(await api('/assignments',{groupId:group,unitId:l.id,activities:['story-quiz','spell'],dailyPractice:true},teacher)).id;
+ const hw=await api('/homework?child='+child,undefined,student);assert.equal(hw.homeworkProgress[assignment].total,l.readingStory.questions.length+l.words.length*5);
+ const run=await api('/daily-practice',{childId:child},student);assert.equal(run.tasks.length,12);for(const t of run.tasks){if(t.activity==='spell'){assert.equal(t.kind,'letters');assert.equal(t.spelling.stage,0);assert(t.recording.startsWith('lesson-audio/pu1-spelling-extras/'))}else{const q=l.readingStory.questions.find(q=>q.id===t.wordId);assert(q);assert.equal(t.expected,q.options[q.answer]);assert.equal(t.image,q.picture);assert(t.options.every(o=>o.recording))}}
+ const q=l.readingStory.questions[0];await api('/progress',{childId:child,assignmentId:assignment,activity:'story-quiz',wordId:q.id,answer:String(1-q.answer),correct:true,eventId:crypto.randomUUID()},student);assert.equal((await api('/homework?child='+child,undefined,student)).homeworkProgress[assignment].done,0);
+ for(const q of l.readingStory.questions)await api('/progress',{childId:child,assignmentId:assignment,activity:'story-quiz',wordId:q.id,answer:String(q.answer),correct:true,eventId:crypto.randomUUID()},student);
+ for(let stage=1;stage<=5;stage++)for(const w of l.words)await api('/progress',{childId:child,assignmentId:assignment,activity:'spell',stage:'step'+stage,wordId:w.id,correct:true,eventId:crypto.randomUUID()},student);
+ assert.equal((await api('/homework?child='+child,undefined,student)).homeworkProgress[assignment].percent,100);
+ }}finally{await DB.sqlite.close()}
+});

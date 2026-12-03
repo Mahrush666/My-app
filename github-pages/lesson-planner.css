@@ -1,5 +1,5 @@
 /* Compact teacher workspace: selection, overview, then focused editing. */
-.lp-workspace{max-width:1280px;margin:0 auto;padding:.25rem 0 1rem;color:#242137;min-width:0;font-size:1rem}
+.lp-workspace{width:100%;max-width:none;margin:0;padding:.25rem 0 1rem;color:#242137;min-width:0;font-size:1rem}
 .lp-workspace *{box-sizing:border-box}.lp-workspace h1,.teacher-workspace .lp-workspace h1{font-size:1.45rem;line-height:1.3;margin:0}.lp-workspace h2,.teacher-workspace .lp-workspace h2{font-size:1rem;line-height:1.4;margin:0}.lp-workspace h3,.teacher-workspace .lp-workspace h3{font-size:1rem;line-height:1.4;margin:0}.lp-workspace p{margin:.4rem 0;line-height:1.5}
 .lp-heading,.lp-section-title,.lp-actions,.lp-current,.lp-save,.lp-template{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.lp-heading,.lp-section-title{justify-content:space-between}.lp-heading{margin-bottom:.35rem}.lp-workspace button{font:inherit;font-size:.875rem;font-weight:600;min-height:36px;padding:.4rem .7rem;line-height:1.35;cursor:pointer;border:1px solid #d6d0e2;border-radius:6px;background:#fff;color:#493d60;box-shadow:none}.lp-workspace button.primary{background:#6541bd;border-color:#6541bd;color:white}.lp-workspace button:hover:not(:disabled){border-color:#8569b9;background:#f6f3fc}.lp-workspace button.primary:hover:not(:disabled){background:#5735aa;color:#fff}.lp-workspace button:disabled{cursor:default;opacity:.5}.lp-workspace button:focus-visible,.lp-workspace summary:focus-visible{outline:3px solid #7955cd;outline-offset:2px}.lp-workspace .lp-quiet{background:transparent;border-color:transparent;color:#6541bd;padding:.3rem .45rem}
 .lp-tabs{display:flex;gap:1.25rem;flex-wrap:nowrap;margin:.25rem 0 .8rem;border-bottom:1px solid #ded8e8;overflow-x:auto;scrollbar-width:thin}.lp-workspace .lp-tabs button{flex:0 0 auto;margin:0;padding:.6rem .1rem;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:#6b637b;white-space:nowrap;font-weight:500}.lp-workspace .lp-tabs button:hover{background:transparent;color:#5834a9}.lp-workspace .lp-tabs button[aria-selected=true]{background:transparent;border-bottom-color:#7955cd;color:#5834a9;font-weight:700}
@@ -28,3 +28,83 @@
 .lp-inline-resource{width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #ded8e8;border-radius:10px;padding:1.1rem;color:#242137;background:#fff;box-shadow:0 20px 60px #0003}
 .lp-inline-resource::backdrop{background:#17112680}.lp-inline-resource>p{font-size:.875rem;color:#746c80}.lp-inline-resource fieldset{border:0;margin:0;padding:0;min-width:0}.lp-inline-resource .lp-inline-resource-fields{grid-template-columns:minmax(0,1fr) 95px}.lp-inline-resource .lp-actions{margin-top:.8rem}.lp-inline-resource h2{padding-right:1rem}
 .lp-inline-resource label{margin:.5rem 0}
+
+/* Full-width planner: override shared classroom form spacing only in this workspace. */
+.app:has(>.teacher-workspace .lp-workspace){width:100%;max-width:none;margin:0;padding:14px 20px}
+.teacher-workspace:has(>.lp-workspace){grid-template-columns:176px minmax(0,1fr);column-gap:20px}
+.teacher-workspace>.lp-workspace{width:100%;max-width:none;justify-self:stretch;margin:0}
+.teacher-workspace:has(>.lp-workspace)>.teacher-topbar{margin-bottom:12px}
+.teacher-workspace:has(>.lp-workspace)>.teacher-tabs{padding:6px;border-radius:6px}
+.teacher-workspace:has(>.lp-workspace)>.teacher-tabs button,.teacher-workspace:has(>.lp-workspace)>.teacher-tabs>a{min-height:38px;padding:7px 9px;border-radius:4px}
+.lp-workspace .lp-heading{margin-bottom:2px}
+.lp-workspace .lp-tabs{margin:0 0 8px;gap:20px}
+.lp-workspace .lp-tabs button{min-height:34px;padding:6px 0}
+.lp-workspace .lp-selectors{gap:8px;margin:6px 0}
+.lp-workspace .lp-columns{grid-template-columns:minmax(240px,26%) minmax(0,1fr);gap:20px}
+.lp-workspace .lp-current{padding:4px 0 8px;margin-bottom:6px}
+.lp-workspace .lp-lesson{min-height:48px;padding:6px 8px}
+.lp-workspace .lp-plan-card{padding:9px 0}
+.lp-workspace .lp-editor{position:relative;margin-top:4px}
+.lp-workspace .lp-editor form{display:block;width:100%;max-width:none;gap:0;margin:0}
+.lp-workspace .lp-editor fieldset{width:100%;max-width:none;margin:0;padding:0}
+.lp-workspace .lp-editor-status{position:absolute;top:0;right:0;min-height:0;font-size:.875rem;line-height:22px}
+.lp-workspace .lp-editor fieldset>p:first-child{margin:0 80px 6px 0;min-height:22px}
+.lp-workspace .lp-editor label,.lp-workspace .lp-selector-with-add label{gap:3px;margin:0;font-size:.875rem}
+.teacher-workspace .lp-workspace input,.teacher-workspace .lp-workspace select,.teacher-workspace .lp-workspace textarea{font-size:1rem;border-radius:4px;margin:0;padding:5px 8px;min-height:34px}
+.lp-workspace textarea{min-height:76px;line-height:1.45}
+.lp-workspace .lp-inline-add{min-height:34px;border-radius:4px}
+.lp-workspace button{min-height:32px;padding:5px 9px;border-radius:4px}
+.lp-workspace .lp-fields{gap:8px;margin:6px 0}
+.lp-workspace .lp-plan-fields{grid-template-columns:minmax(240px,1fr) 90px 110px}
+.lp-workspace .lp-plan-notes{margin:2px 0;padding:0}
+.lp-workspace .lp-plan-notes>summary,.lp-workspace .lp-block-details>summary{padding:4px 0}
+.lp-workspace .lp-plan-notes[open]{display:grid;grid-template-columns:180px minmax(0,1fr) minmax(0,1fr);gap:8px;padding-bottom:6px}
+.lp-workspace .lp-plan-notes[open]>summary{grid-column:1/-1}
+.lp-plan-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px}
+.lp-workspace .lp-template{margin:0;gap:6px}
+.lp-workspace .lp-template select{width:160px}
+.lp-workspace .lp-template>button{min-height:32px}
+.lp-workspace .lp-timing-total,.lp-workspace .lp-timing{margin:0!important;white-space:nowrap;font-size:.875rem}
+.lp-workspace .lp-stages{margin:0 0 6px;border-radius:4px}
+.lp-workspace .lp-block>summary{min-height:40px;grid-template-columns:20px minmax(0,1fr) 85px 55px 12px;gap:8px;padding:7px 10px}
+.lp-workspace .lp-stage-number{width:20px;height:20px;border-radius:4px}
+.lp-workspace .lp-stage-kind,.lp-workspace .lp-stage-minutes,.lp-workspace .lp-stage-name small{font-size:.875rem}
+.lp-workspace .lp-stage-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:8px 10px 10px}
+.lp-workspace .lp-stage-fields{grid-column:1;grid-row:1;grid-template-columns:minmax(140px,1fr) 75px minmax(130px,.65fr);margin:0;gap:8px}
+.lp-workspace .lp-stage-tools{grid-column:2;grid-row:1;align-self:end;gap:2px}
+.lp-workspace .lp-stage-tools button{font-size:.875rem;min-height:32px;padding:4px 7px}
+.lp-workspace .lp-stage-body>label,.lp-workspace .lp-stage-body>.lp-block-details,.lp-workspace .lp-stage-body>.lp-actions{grid-column:1/-1}
+.lp-workspace .lp-stage-body>.lp-actions:empty{display:none}
+.lp-workspace .lp-block-details{margin:0;padding:0}
+.lp-workspace .lp-block-details[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+.lp-workspace .lp-block-details[open]>summary{grid-column:1/-1}
+.lp-workspace .lp-stage-body>.lp-actions{margin:0}
+.lp-workspace .lp-save{margin-top:8px;padding:6px 0;gap:6px;border-radius:0}
+.lp-workspace .lp-save button{min-width:72px}
+.lp-workspace .lp-official-stages{margin-top:8px}
+.lp-workspace .lp-official-stages>li{padding:9px 0 9px 26px}
+@media(max-width:1100px){
+ .lp-workspace .lp-stage-body{grid-template-columns:1fr}
+ .lp-workspace .lp-stage-fields{grid-column:1;grid-row:1}
+ .lp-workspace .lp-stage-tools{grid-column:1;grid-row:2;justify-content:flex-end}
+ .lp-workspace .lp-plan-notes[open]{grid-template-columns:1fr 1fr}
+ .lp-workspace .lp-plan-notes[open]>label:last-child{grid-column:1/-1}
+}
+@media(max-width:800px){
+ .app:has(>.teacher-workspace .lp-workspace){padding:10px 12px}
+ .lp-workspace .lp-columns{grid-template-columns:1fr;gap:10px}
+ .lp-workspace .lp-plan-fields{grid-template-columns:1fr 1fr}
+ .lp-workspace .lp-plan-fields>label:first-child{grid-column:1/-1}
+ .lp-workspace .lp-plan-notes[open],.lp-workspace .lp-block-details[open]{grid-template-columns:1fr}
+ .lp-workspace .lp-block>summary{grid-template-columns:20px minmax(0,1fr) 48px 10px;min-height:44px}
+ .lp-workspace .lp-stage-kind{display:none}
+ .lp-workspace .lp-stage-body{padding:8px}
+ .lp-workspace .lp-stage-fields{grid-template-columns:minmax(0,1fr) 75px}
+ .lp-workspace .lp-stage-fields>label:last-child{grid-column:1/-1}
+ .lp-workspace .lp-template select{width:135px}
+ .lp-workspace button,.teacher-workspace .lp-workspace input,.teacher-workspace .lp-workspace select,.lp-workspace .lp-inline-add{min-height:44px}
+ .lp-workspace .lp-stage-tools button{min-height:40px}
+ .lp-workspace .lp-save button{min-height:44px}
+ .teacher-workspace .lp-save{bottom:calc(112px + env(safe-area-inset-bottom))}
+}
+@media(pointer:coarse){.lp-workspace button{min-height:44px}}

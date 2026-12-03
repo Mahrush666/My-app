@@ -1,3 +1,4 @@
+import {officialPlannerLessons} from '../lib/official-planner-curriculum';
 import {plannerUnits} from '../lib/lesson-planner';
 import {lessons} from '../github-pages/lessons';
 import type {D1Database} from '@cloudflare/workers-types';
@@ -42,6 +43,7 @@ export async function lessonPlanner(db:D1Database,access:StaffAccess|null,method
 
  async function curriculumEntry(lessonId:string){
   const builtIn=lessons.find(l=>l.id===lessonId);if(builtIn)return {book:builtIn.book,unit:builtIn.unit?.number||0,groupId:'',afterId:''};
+  const official=officialPlannerLessons.find(l=>l.id===lessonId);if(official)return {...official,groupId:'',afterId:''};
   const row=await db.prepare('SELECT value FROM config WHERE key=?').bind(prefix+'lesson:'+lessonId).first<{value:string}>();return row?JSON.parse(row.value) as {book:string;unit:number;groupId:string;afterId:string}:null;
  }
  if(record.kind==='plan'||record.kind==='progress'||record.kind==='lesson'){
@@ -80,6 +82,6 @@ export async function currentGroupLessons(db:D1Database,access:StaffAccess|null)
   if(r.kind!=='progress')throw new Error('Invalid progress record');
   const builtIn=lessons.find(l=>l.id===r.lessonId&&l.book===r.book&&(l.unit?.number||0)===r.unit);
   const custom=records.find(l=>l.kind==='lesson'&&l.id===r.lessonId&&l.book===r.book&&l.unit===r.unit&&(!l.groupId||l.groupId===r.groupId));
-  return {groupId:r.groupId,book:r.book,unit:r.unit,lessonId:r.lessonId,title:builtIn?.lessonTitle||builtIn?.title||(custom?.kind==='lesson'?custom.title:''),changedAt:r.topicUpdatedAt??r.updatedAt};
+  return {groupId:r.groupId,book:r.book,unit:r.unit,lessonId:r.lessonId,title:builtIn?.lessonTitle||builtIn?.title||officialPlannerLessons.find(l=>l.id===r.lessonId&&l.book===r.book&&l.unit===r.unit)?.title||(custom?.kind==='lesson'?custom.title:''),changedAt:r.topicUpdatedAt??r.updatedAt};
  })};
 }

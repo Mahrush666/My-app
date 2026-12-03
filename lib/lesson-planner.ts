@@ -1,3 +1,4 @@
+import {officialPlannerLessons} from './official-planner-curriculum';
 import {bookNames} from '../github-pages/lesson-groups';
 import {act1Course,act2Course,act3Course} from './act-courses';
 import {play2Course} from './play-courses';
@@ -36,6 +37,7 @@ export function plannerUnits(book:string,lessons:Lesson[],records:PlannerRecord[
 }
 export function plannerCurriculum(book:string,unit:number,groupId:string,lessons:Lesson[],records:PlannerRecord[]):CurriculumLesson[]{
  const base:CurriculumLesson[]=lessons.filter(l=>l.book===book&&(l.unit?.number||0)===unit).map(l=>({id:l.id,book,unit,title:l.lessonTitle||l.title}));
+ for(const l of officialPlannerLessons)if(l.book===book&&l.unit===unit&&!base.some(b=>b.id===l.id))base.push(l);
  const custom=records.filter((r):r is PlannerLesson=>r.kind==='lesson'&&r.book===book&&r.unit===unit&&(!r.groupId||r.groupId===groupId)).sort((a,b)=>a.updatedAt-b.updatedAt||a.id.localeCompare(b.id));
  const result:CurriculumLesson[]=[],seen=new Set<string>();
  function append(after:string){for(const l of custom)if(l.afterId===after&&!seen.has(l.id)){seen.add(l.id);result.push({...l,custom:true});append(l.id)}}

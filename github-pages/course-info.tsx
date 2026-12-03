@@ -1,5 +1,6 @@
 import {powerUp1Course,powerUp1LessonUnit,type CourseUnitInfo} from '../lib/power-up-1-course';
 import {actCourse,actLessonUnit} from '../lib/act-courses';
+import {playCourse,playLessonUnit} from '../lib/play-courses';
 import {UiText} from './teacher-language';
 import './course-info.css';
 
@@ -24,7 +25,7 @@ export function UnitInfo({unit}:{unit:CourseUnitInfo}){
  return <details className="course-info course-unit-info"><summary><UiText text="About this unit 单元介绍"/> · {unit.unitLabel?`${unit.unitLabel} · `:unit.number?`Unit ${unit.number} · `:''}{unit.title}</summary><UnitContent unit={unit}/></details>;
 }
 export default function CourseInfo({book,unitNumber}:{book:string;unitNumber?:number}){
- const course=book===powerUp1Course.book?powerUp1Course:actCourse(book);
+ const course=book===powerUp1Course.book?powerUp1Course:actCourse(book)||playCourse(book);
  if(!course)return null;
  const unit=course.units.find(u=>u.number===unitNumber);
  const assessment='assessment' in course?course.assessment:undefined;
@@ -40,6 +41,6 @@ export default function CourseInfo({book,unitNumber}:{book:string;unitNumber?:nu
  </aside>;
 }
 export function LessonCourseInfo({lessonId}:{lessonId?:string}){
- const unit=powerUp1LessonUnit(lessonId)||actLessonUnit(lessonId);
+ const unit=powerUp1LessonUnit(lessonId)||actLessonUnit(lessonId)||playLessonUnit(lessonId);
  return unit?<aside className="course-reference" aria-label="Unit learning goals"><UnitInfo key={unit.number} unit={unit}/></aside>:null;
 }

@@ -23,3 +23,7 @@ WORDQUEST_TEST_DATABASE=postgres node --test classroom-backend/worker.test.mjs s
 ```
 
 PGlite runs the actual Postgres schema and RPC locally. The same classroom tests cover authentication, roster changes, assignment boundaries, idempotent review events, completion, repeated QR scans, rotation and revocation. Additional tests verify transaction rollback, quoted input, millisecond timestamps and denied anonymous database access.
+
+## Planner deployment check
+
+Build from the current repository source, including `classroom-backend/lesson-planner.ts`. A December 2026 deployment from an older source omitted `/lesson-planner` and `/current-lessons`, leaving the visible planner unusable. Before deploying, run the planner and current-lesson tests against PostgreSQL. After deploying, verify both routes with an existing teacher session, then verify that the planner loads and saved resources remain visible. A healthy `/health` response alone does not verify planner support. Preserve the existing database and JWT verification settings.

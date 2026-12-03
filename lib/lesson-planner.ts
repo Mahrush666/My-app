@@ -1,5 +1,5 @@
 import {bookNames} from '../github-pages/lesson-groups';
-import {act2Course,act3Course} from './act-courses';
+import {act1Course,act2Course,act3Course} from './act-courses';
 import {powerUp1Course} from './power-up-1-course';
 import type {Lesson} from '../github-pages/lessons';
 export type PlannerKind='plan'|'progress'|'unit'|'lesson'|'resource'|'profile';
@@ -23,7 +23,7 @@ export function templateBlocks(template:keyof typeof plannerTemplates,duration:n
  const items=plannerTemplates[template],total=items.reduce((n,x)=>n+x[1],0);let used=0;
  return items.map(([stage,time],i)=>{const minutes=i===items.length-1?duration-used:Math.round(time/total*duration);used+=minutes;return {id:freshId(),stage,kind:'notes',resourceId:'',title:'',minutes,instructions:'',comments:'',url:''}});
 }
-const outlines=[act2Course,act3Course,powerUp1Course];
+const outlines=[act1Course,act2Course,act3Course,powerUp1Course];
 export function plannerBooks(lessons:Lesson[],records:PlannerRecord[]){return [...new Set([...outlines.map(c=>c.book),...bookNames(lessons,true),...records.filter((r):r is PlannerLesson|PlannerUnit=>r.kind==='lesson'||r.kind==='unit').map(r=>r.book)])].sort()}
 export function plannerUnits(book:string,lessons:Lesson[],records:PlannerRecord[]){
  const units=new Map<number,string>();

@@ -1,9 +1,21 @@
 import type {CourseUnitInfo} from './power-up-1-course';
-// Reference plans transcribed from the supplied ACT2 (blue) and ACT3 (green) scope-and-sequence pages.
+// Reference outlines transcribed from the supplied ACT1, ACT2 and ACT3 scope-and-sequence pages.
 // These describe the books; they do not imply that every unit has practice lessons yet.
 function unit(number:number,title:string,context:string,outcomes:string,vocabulary:string[],language:string,sounds?:string[]):CourseUnitInfo{
  return {number,title,context,outcomes,vocabulary,language,sounds,grammar:[],...(number===10?{unitLabel:'S'}:{})};
 }
+export const act1Course={book:'ACT1',title:'ACT1 · Scope and sequence',description:'Nine units and a Showtime play, with contexts, learning outcomes, vocabulary, language and sound-play activities.',units:[
+ unit(1,'First Day at School','Meet new classmates and learn basic classroom language.','Share their names and the school supplies they have with the group.',['School supplies'],'Say hello; ask and answer “What’s your name?” and “What’s this?”',['Happy: ha ha ha','Sad: boo hoo','Sneeze: achoo','Teacher’s quiet signal: shhh']),
+ unit(2,'My Family','Have a family day at home and introduce a friend to their families.','Introduce family members through a family portrait presented to the group.',['Greetings','Family members'],'Introduce family members and answer “Who is this?”',['Lion: roar-roar-roar','Cat: meow-meow-meow','Dog: woof-woof-woof']),
+ unit(3,'All about Me','Play with snow outside home, then visit the science lab to play with i2Bot.','Understand the “What’s missing?” game through a story and play it; use their own snowmen to introduce body parts.',['Face','Basic commands'],'Use “I have” to show their faces; give commands.',['quack-quack','splish-splash','flap-flop']),
+ unit(4,'Fun with Shapes','Learn about colours, shapes and numbers through art class.','Talk about the shapes used to make a house and a mouse picture; present the pictures they like to the class.',['Colours','Shapes'],'Ask “What color is it?” and respond with “It’s…”',['Review']),
+ unit(5,'I Like to Eat','Go to the market and learn about food, size, likes and dislikes.','Develop conversational skills by asking about and expressing likes and dislikes; role-play buying fruit using polite language.',['Food'],'Ask and answer about food preferences in the present simple using “What do you like?” and “Do you like…?”',['Bumble bee: buzz','Sad snake: sssss','Milky cow: moo']),
+ unit(6,'What Are You Wearing?','Look at wardrobes at home and learn about clothes.','Notice the cause-and-effect relationship between feelings and clothes; describe what they are wearing.',['Feelings','Clothing'],'Answer “What are you wearing?” using colours as adjectives.',['Windy: whoosh','Rainy: drip-drop','Sunny: weeeeeh']),
+ unit(7,'Ready, Go!','Cross the road and look for different vehicles in the street.','Talk about transportation in the community by describing the colour and size of the vehicles they see.',['Transportation'],'Ask and answer “What do you see?” using transportation words, colours and numbers.',['Bike: ding-ding','Bus: beep-beep','Car: vroom-vroom']),
+ unit(8,'My Pet','Learn about pets in the garden and what they can do.','Play “I Spy” using their imagination to find different animals; talk about animal abilities using different verbs.',['Animals','Actions'],'Ask and answer “Where?” using the prepositions in and on.',['A cat in a hat.','A fox in a box.','A frog in a log.','A mouse in a house.']),
+ unit(9,'My Toy Box','Have a play date at home and share toys with friends.','Talk about toys they have and their preferences for doing activities.',['Toys','Activities'],'Use “What do you have?” and “What do you like?” to ask and answer about preferences and possession.',['Review']),
+ unit(10,'Showtime','Apple tree','Prepare to harvest apples from trees as a group.',['Offering help'],'Use soft skills to prepare a play.'),
+]};
 export const act2Course={book:'ACT2',title:'ACT2 · Scope and sequence',description:'Nine units and a Showtime play, with contexts, learning outcomes, vocabulary, language and sounds.',units:[
  unit(1,'Back to School','Students return to school and learn to write their names.','Introduce their names to the group; ask about others’ names and feelings; talk about classroom objects.',['Feelings','School supplies'],'Use how and who; describe feelings in the third person.',['s','a','t','p']),
  unit(2,'My Body','In art class, draw self-portraits, make monsters and make a robot using shapes.','Make a clay monster and a robot; describe body parts and their quantities; talk about the functions of body parts.',['Body parts','Numbers'],'Use my and our as possessives. Use “We have” to talk in the plural.',['-at']),
@@ -28,5 +40,5 @@ export const act3Course={book:'ACT3',title:'ACT3 · Scope and sequence',descript
  unit(9,'Going to the Museum','Learn about dinosaurs in the museum.','Describe dinosaurs’ sizes and colours; learn and guess what dinosaurs can do; name and describe their own dinosaurs to the group.',['Dinosaur body parts','Colours'],'Describe dinosaurs using has; describe what dinosaurs can and like to do.',['Review']),
  unit(10,'Showtime','In the farm','Learn a play using all the previously learned content.',['Farm animals'],'Use soft skills to prepare a play.'),
 ]};
-export function actCourse(book:string){return [act2Course,act3Course].find(course=>course.book===book)}
-export function actLessonUnit(id?:string){const match=id?.match(/^(act[23])-u([1-9])(?:-|$)/);return match?actCourse(match[1].toUpperCase())?.units.find(unit=>unit.number===Number(match[2])):undefined}
+export function actCourse(book:string){return [act1Course,act2Course,act3Course].find(course=>course.book===book)}
+export function actLessonUnit(id?:string){const match=id?.match(/^(act[123])-u(10|[1-9])(?:-|$)/);return match?actCourse(match[1].toUpperCase())?.units.find(unit=>unit.number===Number(match[2])):undefined}

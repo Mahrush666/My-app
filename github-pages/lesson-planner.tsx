@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {lessons} from './lessons';
+import {loadPlannerRecords} from '../lib/planner-records';
 import CourseInfo from './course-info';
 import {UiText,useTeacherText} from './teacher-language';
 import {freshId,plannerBooks,plannerUnits,plannerCurriculum,plannerSuggestion,templateBlocks,type PlannerRecord,type PlannerPlan,type PlannerProgress,type PlannerUnit,type PlannerResource,type PlannerProfile,type PlannerLesson,type PlannerBlock} from '../lib/lesson-planner';
@@ -66,7 +67,7 @@ export default function LessonPlanner({groups,request,onDirtyChange,initialGroup
  const officialDraft=draft?.kind==='plan'&&isOfficialPlan(draft)?draft:null;
  const profile=profiles.find(p=>p.id===progress?.profileId),units=plannerUnits(book,lessons,all),books=plannerBooks(lessons,all);
  const suggested=plannerSuggestion(book,unit);
- useEffect(()=>{let live=true;requestRef.current<{records:PlannerRecord[]}>('/lesson-planner').then(d=>{if(live){setRecords(d.records);setLoaded(true);const p=d.records.find((r):r is PlannerProgress=>r.kind==='progress'&&r.groupId===(groups.some(g=>g.id===initialGroupId)?initialGroupId:groups[0]?.id));if(p){setBook(p.book);setUnit(p.unit);setLesson(p.lessonId)}}}).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[]);
+ useEffect(()=>{let live=true;loadPlannerRecords((path,data)=>requestRef.current(path,data)).then(d=>{if(live){setRecords(d.records);setLoaded(true);const p=d.records.find((r):r is PlannerProgress=>r.kind==='progress'&&r.groupId===(groups.some(g=>g.id===initialGroupId)?initialGroupId:groups[0]?.id));if(p){setBook(p.book);setUnit(p.unit);setLesson(p.lessonId)}}}).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[]);
  useEffect(()=>{dirtyCallback.current?.(dirty||!!inlineResource||addingBook);const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=''};if(dirty||inlineResource||addingBook)window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty,inlineResource,addingBook]);
  useEffect(()=>()=>dirtyCallback.current?.(false),[]);
  useEffect(()=>{if(!groups.some(g=>g.id===groupId)){setGroup(groups[0]?.id||'');setLesson('')}},[groups,groupId]);
@@ -76,7 +77,7 @@ export default function LessonPlanner({groups,request,onDirtyChange,initialGroup
  function edit(record:PlannerRecord){if(!leave())return;setDraft(structuredClone(record));setDirty(false)}
  function create(record:PlannerRecord){if(!leave())return;setDraft(record);setDirty(true)}
  function patch(values:object){setDraft(old=>old?{...old,...values} as PlannerRecord:old);setDirty(true);setNotice('')}
- async function reload(){if(!leave())return;setBusy(true);try{const d=await requestRef.current<{records:PlannerRecord[]}>('/lesson-planner');setRecords(d.records);setLoaded(true)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ async function reload(){if(!leave())return;setBusy(true);try{const d=await loadPlannerRecords((path,data)=>requestRef.current(path,data));setRecords(d.records);setLoaded(true)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function save(){if(!draft||busy||(draft.kind==='plan'&&isOfficialPlan(draft)))return;setBusy(true);setError('');try{const d=await requestRef.current<{record:PlannerRecord}>('/lesson-planner',{record:draft});setRecords(old=>[...old.filter(r=>r.kind!==d.record.kind||r.id!==d.record.id),d.record]);setDraft(d.record);setDirty(false);setNotice(t("Saved online ✓ 已在线保存"));if(d.record.kind==='lesson')setLesson(d.record.id);if(d.record.kind==='unit'){setBook(d.record.book);setUnit(d.record.unit);setLesson('')}}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  function chooseGroup(id:string){if(!leave())return;setGroup(id);const p=records.find((r):r is PlannerProgress=>r.kind==='progress'&&r.groupId===id);setBook(p?.book||'ACT2');setUnit(p?.unit??1);setLesson(p?.lessonId||'')}
  function newProgress(){create(progress||{kind:'progress',id:groupId,groupId,book,unit,lessonId,profileId:'',age:'',level:'',difficulty:'',notes:'',revision:0,updatedAt:0})}

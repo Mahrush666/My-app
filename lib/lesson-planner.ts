@@ -30,6 +30,7 @@ export function plannerBooks(lessons:Lesson[],records:PlannerRecord[]){return [.
 export function plannerUnits(book:string,lessons:Lesson[],records:PlannerRecord[]){
  const units=new Map<number,string>();
  for(const course of outlines)if(course.book===book)for(const u of course.units)units.set(u.number,u.title);
+ for(const l of officialPlannerLessons)if(l.book===book&&!units.has(l.unit))units.set(l.unit,l.unitTitle||'Unit '+l.unit);
  for(const l of lessons)if(l.book===book)units.set(l.unit?.number||0,units.get(l.unit?.number||0)||l.unit?.title||'Lessons');
  for(const r of records)if(r.kind==='lesson'&&r.book===book&&!units.has(r.unit))units.set(r.unit,'Unit '+r.unit);
  for(const r of records)if(r.kind==='unit'&&r.book===book)units.set(r.unit,r.title);
@@ -38,7 +39,7 @@ export function plannerUnits(book:string,lessons:Lesson[],records:PlannerRecord[
 export function plannerCurriculum(book:string,unit:number,groupId:string,lessons:Lesson[],records:PlannerRecord[]):CurriculumLesson[]{
  const base:CurriculumLesson[]=lessons.filter(l=>l.book===book&&(l.unit?.number||0)===unit).map(l=>({id:l.id,book,unit,title:l.lessonTitle||l.title}));
  for(const l of officialPlannerLessons)if(l.book===book&&l.unit===unit&&!base.some(b=>b.id===l.id))base.push(l);
- const custom=records.filter((r):r is PlannerLesson=>r.kind==='lesson'&&r.book===book&&r.unit===unit&&(!r.groupId||r.groupId===groupId)).sort((a,b)=>a.updatedAt-b.updatedAt||a.id.localeCompare(b.id));
+ const custom=records.filter((r):r is PlannerLesson=>r.kind==='lesson'&&r.book===book&&r.unit===unit&&(!r.groupId||r.groupId===groupId)&&!base.some(l=>l.id===r.id)).sort((a,b)=>a.updatedAt-b.updatedAt||a.id.localeCompare(b.id));
  const result:CurriculumLesson[]=[],seen=new Set<string>();
  function append(after:string){for(const l of custom)if(l.afterId===after&&!seen.has(l.id)){seen.add(l.id);result.push({...l,custom:true});append(l.id)}}
  append('');for(const l of base){result.push(l);append(l.id)}

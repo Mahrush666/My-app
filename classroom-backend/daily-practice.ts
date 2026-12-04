@@ -70,7 +70,7 @@ export async function dailyPractice(db:D1Database,child:Child,now:number){
  if(young&&!['picture-listen','sound-picture','yes-no','reactor','story-quiz','dungeon'].includes(activity))continue;
  if(activity==='yes-no')for(const w of words){const truth=Math.random()>=.5;pool.push({id:a.id+':yes-no:'+w.id,assignmentId:a.id,assignmentVersion:Number(a.updated_at),creditActivity:activity,unitId:lesson.id,activity,wordId:w.id!,kind:'audio-options',prompt:'Listen and answer. 听一听，选答案。',image:w.picture,listen:yesNoQuestion(w,truth,words),expected:truth?'Yes':'No',options:[{id:'yes',text:'Yes'},{id:'no',text:'No'}]})}
  if(activity==='story-quiz')for(const q of lesson.readingStory?.questions||[]){
-  if(young&&!q.listenOnly)continue;
+  if(q.readingNote||(young&&!q.listenOnly))continue;
   const volcano=q.mission?.kind==='volcano'?q.mission:undefined;
   const listening=Boolean(q.listenOnly||volcano);
   const pictures=q.optionImages||volcano?.choices;
@@ -127,7 +127,7 @@ export async function dailyPractice(db:D1Database,child:Child,now:number){
  const answers=await db.prepare('SELECT DISTINCT task_id FROM daily_answers WHERE run_id=? AND correct=1').bind(run!.id).all<{task_id:string}>();return {enabled:true,day,id:run!.id,tasks:(JSON.parse(run!.tasks) as DailyTask[]).map(task=>{
   const story=lessons.find(l=>l.id===task.unitId)?.readingStory,recordings=story?.recordings;
   if(!recordings)return task;
-  const current=task.activity==='story-quiz'?story.questions.find(q=>q.id===task.wordId&&!q.mission):undefined;
+  const current=task.activity==='story-quiz'?story.questions.find(q=>q.id===task.wordId&&!q.mission&&!q.readingNote):undefined;
   // Refresh presentation only when the saved answers still match the current question.
   const question=current&&current.options[current.answer]===task.expected&&task.options?.every(o=>current.options.includes(o.text))?current:undefined;
   const listen=question?.listenOnly?question.text:task.listen;

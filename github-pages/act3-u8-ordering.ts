@@ -17,16 +17,27 @@ const choices:IllustratedReading['questions']=foods.map((f,i)=>{
  const correct=sentence(f.phrase),wrong=sentence(f.wrong),options=i%2?[wrong,correct]:[correct,wrong];
  return {id:'act3-u8-l21-sentence-'+f.key,scene:'ordering-rule',picture:picture(f.key),text:choose,options,answer:options.indexOf(correct),explanation:f.explanation};
 });
+const grammarReading:IllustratedReading['questions'][number]={
+ id:'act3-u8-l21-grammar-reading',scene:'ordering-rule',text:'a or some? 用法小贴士',
+ options:['I have read this 我已阅读'],answer:0,explanation:'',
+ readingNote:{title:'a or some? 用法小贴士',sections:[
+  {en:'a = one countable item. Use the singular: a banana, a hamburger, a sandwich.',zh:'a 表示一个可数的东西，后面用单数：a banana（一根香蕉）、a hamburger（一个汉堡包）、a sandwich（一个三明治）。'},
+  {en:'some + plural countable nouns = several items: some bananas, some cupcakes, some sandwiches.',zh:'some + 可数名词复数，表示一些或几个：some bananas（一些香蕉）、some cupcakes（一些纸杯蛋糕）、some sandwiches（一些三明治）。'},
+  {en:'some + uncountable food = an amount of food: some rice, some soup, some salad. Do not add -s to rice.',zh:'some + 不可数的食物名词，表示一些：some rice（一些米饭）、some soup（一些汤）、some salad（一些沙拉）。rice 不加 -s。'},
+  {en:'Order politely: “Can I have a hamburger, please?” “Can I have some bananas, please?” “Can I have some rice, please?”',zh:'礼貌点餐：“请给我一个汉堡包，好吗？”“请给我一些香蕉，好吗？”“请给我一些米饭，好吗？”'},
+  {en:'Remember: some works with both plural countable nouns and uncountable nouns. Before a vowel sound, use an for one item: an apple.',zh:'记住：some 既能用于可数名词复数，也能用于不可数名词。表示一个东西时，元音音素前用 an，例如 an apple（一个苹果）。'},
+ ]},
+};
 const readingStory:IllustratedReading={
  title:'Can I have…?',recordings,quizTitle:'Ordering practice 点餐练习',
  quizInstruction:'Look at the food in the thought bubble. Order that food. 看想象泡泡里的食物，选择相应的点餐说法。',
- roundIntro:'Choose a or some, then choose the sentence for the picture. 先练习 a / some，再选出符合图片的句子。',
+ roundIntro:'Read the grammar tips, choose a or some, then choose the sentence for the picture. 先读语法小贴士，再练习 a / some，最后选择点餐句子。',
  scenes:[
   {id:'ordering-rule',label:'a or some? 用法提示',image:picture('hamburger'),full:[rule],easy:[rule]},
   ...foods.map(f=>({id:'order-'+f.key,label:f.phrase,image:picture(f.key),full:['What would you like?',sentence(f.phrase),'Here you are.','Thank you.'],easy:[sentence(f.phrase)]})),
  ],
- questions:[...blanks,...choices],orders:[],
- rounds:[{id:'a-some',title:'a or some? 选一选',questionIds:blanks.map(q=>q.id)},{id:'correct-order',title:'Choose the sentence 选择点餐句子',questionIds:choices.map(q=>q.id)}],
+ questions:[grammarReading,...blanks,...choices],orders:[],
+ rounds:[{id:'grammar-reading',title:'Read the grammar tips 阅读语法小贴士',questionIds:[grammarReading.id]},{id:'a-some',title:'a or some? 选一选',questionIds:blanks.map(q=>q.id)},{id:'correct-order',title:'Choose the sentence 选择点餐句子',questionIds:choices.map(q=>q.id)}],
 };
 export const act3Unit8Lesson21:Lesson={
  id:'act3-u8-lesson2-1',book:'ACT3',title:'Unit 8 · Lesson 2.1 · Can I have…?',

@@ -1,6 +1,13 @@
 // Planning-only lessons from supplied official manuals; these do not add homework exercises.
 export type OfficialPlannerLesson={id:string;book:string;unit:number;title:string;unitTitle?:string};
 export const officialPlannerLessons:OfficialPlannerLesson[]=[
+ {id:'extra-official-play1-od1',book:'Play 1',unit:0,unitTitle:'Open Doors & Review',title:'Open Door 1 · Topics 1–2'},
+ {id:'extra-official-play1-od2',book:'Play 1',unit:0,unitTitle:'Open Doors & Review',title:'Open Door 2 · Topics 3–5'},
+ {id:'extra-official-play1-s1',book:'Play 1',unit:0,unitTitle:'Open Doors & Review',title:'Review Session 1 · Topics 1–4'},
+ {id:'extra-official-play1-s2',book:'Play 1',unit:0,unitTitle:'Open Doors & Review',title:'Review Session 2 · Topics 5–8'},
+ {id:'extra-official-play1-s3',book:'Play 1',unit:0,unitTitle:'Open Doors & Review',title:'Review Session 3 · Topic 9 and ceremony'},
+ {id:'extra-official-play1-pc',book:'Play 1',unit:0,unitTitle:'Open Doors & Review',title:'Progress Ceremony'},
+ ...Array.from({length:4},(_,u)=>Array.from({length:8},(_,i)=>({id:`extra-official-play1-u${u+1}-lesson${i+1}`,book:'Play 1',unit:u+1,unitTitle:['First Day at School','In My Backpack','Our Pretty Garden','I Like to Eat'][u],title:`Lesson ${i+1}`}))).flat(),
  {id:'act3-u3-lesson1',book:'ACT3',unit:3,title:'Lesson 1 · Playing on the playground'},
  {id:'act3-u3-lesson2',book:'ACT3',unit:3,title:'Lesson 2 · How many are there?'},
  {id:'act3-u3-lesson3',book:'ACT3',unit:3,title:'Lesson 3 · Do you want to play?'},

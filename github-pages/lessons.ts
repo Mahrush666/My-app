@@ -1,3 +1,4 @@
+import {act3Unit8Lesson21} from './act3-u8-ordering';
 import {powerUp1ExtraCOrK,powerUp1ExtraKOrCk} from './pu1-spelling-extras';
 import {play2Unit5Lesson1,play2Unit5Lesson2} from './play2-u5';
 import {powerUp1Unit8ReadingPart1} from './pu1-u8-reading-p1';
@@ -78,7 +79,7 @@ export const lessons: Lesson[] = ([
  act3Unit7Lesson4,
  act3Unit7Lesson41,
  act3Unit7Lesson5,
- act3Unit8Lesson1,act3Unit8Lesson2,
+ act3Unit8Lesson1,act3Unit8Lesson2,act3Unit8Lesson21,
  play2Unit4Lesson1,
  play2Unit4Lesson2,
  play2Unit4Lesson21,

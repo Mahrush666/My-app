@@ -1,5 +1,6 @@
 import type {PlannerBlock} from './lesson-planner';
 import type {OfficialPlannerPlan} from './official-lesson-plans';
+import {officialPlay1SourceActivities} from './official-play1-source-activities';
 
 type Stage=[string,number,PlannerBlock['kind'],string];
 type Session={title:string;pages:string;objective:string;materials:string;support:string;focus:string;stages?:Stage[]};
@@ -15,16 +16,21 @@ const standardStages=(s:Session):Stage[]=>s.stages||[
 function make(unit:number,session:number,s:Session):OfficialPlannerPlan{
  const id=`official-play1-u${unit}-${session}`;
  const lessonId=`extra-official-play1-u${unit}-lesson${session}`;
- const stages=standardStages(s);
+ const sourceStages=officialPlay1SourceActivities[`${unit}.${session}`];
+ const timings:Record<number,number[]>={2:[5,35],3:[5,30,5],4:[5,10,20,5],5:[5,10,10,10,5],6:[5,10,10,10,3,2],7:[5,8,8,8,5,3,3]};
+ const stages:Stage[]=sourceStages?.length?sourceStages.map(([stage,instructions],i)=>[
+  stage,timings[sourceStages.length]?.[i]||Math.floor(40/sourceStages.length),
+  /game|show|extra/i.test(stage)?'game':'activity',instructions
+ ]):standardStages(s);
  return {kind:'plan',id,groupId:'',book:'Play 1',unit,lessonId,title:`Session ${unit}.${session} · ${s.title}`,date:'',duration:stages.reduce((n,x)=>n+x[1],0),status:'ready',objectives:s.objective,comments:'',revision:0,updatedAt:0,
-  source:{book:`Play 1 · Official Topic ${unit} lesson plans`,pages:`PDF ${s.pages}; Manual ${s.pages}`,materials:s.materials,support:s.support,timings:'source'},
+  source:{book:`Play 1 · Official Topic ${unit} lesson plans`,pages:`Manual ${s.pages}; supplied Topic ${unit} PDF`,materials:s.materials,support:s.support,timings:'source'},
   blocks:stages.map(([stage,minutes,kind,instructions],i)=>({id:`${id}-${i}`,stage,minutes,kind,instructions,title:'',resourceId:'',comments:'',url:''}))};
 }
 
 const units:Record<number,Session[]>= {
   1:[
    {title:'First Day at School · Context language',pages:'1–3',objective:'Greet classmates, ask and answer names and feelings, and begin writing names.',materials:'Name tags; large paper; tape; Manual audio 1.01.',support:'Use names, gestures and rhythm. Give extra settling time because this is the first class.',focus:'greetings'},
-   {title:'First Day at School · Language in use',pages:'4–5',objective:'Ask and answer “What’s your name?” and “How are you?” with a partner.',materials:'Name cards; soft ball; Manual page 5.',support:'Model the full exchange, then reduce prompts as children become confident.',focus:'names'},
+   {title:'First Day at School · Language in use',pages:'5',objective:'Count and write 1–10; ask “How old are you?” and “Are you six years old?” with yes/no answers.',materials:'Number cards 1–10; parcel box; age song; audio 1.02.',support:'Model the age questions with puppets. Use number ordering and Pass the Parcel to give every child repeated speaking turns.',focus:'ages'},
    {title:'First Day at School · Group show',pages:'6–7',objective:'Act out the school story and introduce classmates using the target greetings.',materials:'Story picture cards; role cards; audio 1.03.',support:'Assign short lines and let children rehearse with actions before reading.',focus:'story'},
    {title:'First Day at School · Get Ready',pages:'8',objective:'Make a name badge and prepare a short “Hello, my name’s…” presentation.',materials:'Card; crayons; stickers; child name labels.',support:'Provide a sentence frame and let children copy their names if needed.',focus:'presentation'},
    {title:'First Day at School · Sounds',pages:'9',objective:'Recognise and practise the unit letter sounds and blend the simple words in the source list.',materials:'Sound cards; word cards; letter tiles; audio 1.05.',support:'Keep letter names separate from sounds and begin with short, regular words.',focus:'phonics'},

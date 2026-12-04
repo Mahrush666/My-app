@@ -1,4 +1,5 @@
 import type {PlannerBlock,PlannerPlan} from './lesson-planner';
+import {officialPlay1Unit7Plans} from './official-play1-unit7-plans';
 import {officialPlay1Unit6Plans} from './official-play1-unit6-plans';
 import {officialAct3Unit3Plans} from './official-act3-unit3-plans';
 import {officialAct2Unit9Plans} from './official-act2-unit9-plans';
@@ -15,6 +16,7 @@ export const officialLessonPlans:OfficialPlannerPlan[]=[
  ...officialAct2Unit9Plans,
  ...officialAct3Unit3Plans,
  ...officialPlay1Unit6Plans,
+ ...officialPlay1Unit7Plans,
  plan('1','pu1-u8-vocabulary1','Lesson 1 · Rooms and objects','TB/PB 94–95; AB 94–95; AB notes TB130',
  'Name rooms and objects. Describe home. Begin the “Invite a friend” mission.',
  'Home/room flashcards; audio 3.13–3.16; unit video; paper.',

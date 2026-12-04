@@ -17,4 +17,12 @@ export const officialPlannerLessons:OfficialPlannerLesson[]=[
  {id:'extra-official-play1-u6-lesson6',book:'Play 1',unit:6,unitTitle:'On the Street',title:'Lesson 6 · Topic consolidation · Street interviews'},
  {id:'extra-official-play1-u6-lesson7',book:'Play 1',unit:6,unitTitle:'On the Street',title:'Lesson 7 · Showtime'},
  {id:'extra-official-play1-u6-lesson8',book:'Play 1',unit:6,unitTitle:'On the Street',title:'Lesson 8 · Evaluation'},
+ {id:'extra-official-play1-u7-lesson1',book:'Play 1',unit:7,unitTitle:'Animals in the Zoo',title:'Lesson 1 · What’s this? What are those?'},
+ {id:'extra-official-play1-u7-lesson2',book:'Play 1',unit:7,unitTitle:'Animals in the Zoo',title:'Lesson 2 · Can animals do that?'},
+ {id:'extra-official-play1-u7-lesson3',book:'Play 1',unit:7,unitTitle:'Animals in the Zoo',title:'Lesson 3 · Group show · A zoo tour'},
+ {id:'extra-official-play1-u7-lesson4',book:'Play 1',unit:7,unitTitle:'Animals in the Zoo',title:'Lesson 4 · Get Ready · My zoo map'},
+ {id:'extra-official-play1-u7-lesson5',book:'Play 1',unit:7,unitTitle:'Animals in the Zoo',title:'Lesson 5 · Sounds · j, w, v and blending'},
+ {id:'extra-official-play1-u7-lesson6',book:'Play 1',unit:7,unitTitle:'Animals in the Zoo',title:'Lesson 6 · Topic consolidation · Our zoo'},
+ {id:'extra-official-play1-u7-lesson7',book:'Play 1',unit:7,unitTitle:'Animals in the Zoo',title:'Lesson 7 · Showtime · Zoo-planning contest'},
+ {id:'extra-official-play1-u7-lesson8',book:'Play 1',unit:7,unitTitle:'Animals in the Zoo',title:'Lesson 8 · Evaluation'},
 ];

@@ -1,7 +1,8 @@
 import {createQrStorage} from './qr-storage';
-import {handle,type Env} from '../../classroom-backend/worker';
+import {handle,PLANNER_API_VERSION,type Env} from '../../classroom-backend/worker';
 import {remoteDatabase} from './database';
 declare const Deno:{env:{get(key:string):string|undefined};serve(handler:(r:Request)=>Promise<Response>):void};
+if(PLANNER_API_VERSION!==1)throw Error('This classroom build is missing lesson planner support.');
 const database=remoteDatabase(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const saveQR=createQrStorage(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 let verifier:string|undefined;

@@ -1,3 +1,4 @@
+export const PLANNER_API_VERSION=1;
 import {lessonPlanner,currentGroupLessons,PlannerError} from './lesson-planner';
 import {isCvcLesson} from '../lib/cvc-practice';
 import {exportRewardsBackup,restoreRewardsBackup} from './rewards-backup';

@@ -15,7 +15,8 @@
     "build:pages": "vite build --config github-pages/vite.config.ts",
     "build:classroom": "vite build --config classroom-backend/vite.config.ts",
     "test:classroom": "npm run build:classroom && node --test classroom-backend/worker.test.mjs",
-    "preview:classroom": "npm run build:pages && npm run build:classroom && node classroom-backend/preview.mjs"
+    "preview:classroom": "npm run build:pages && npm run build:classroom && node classroom-backend/preview.mjs",
+    "prebuild:classroom": "node scripts/check-planner-deployment.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

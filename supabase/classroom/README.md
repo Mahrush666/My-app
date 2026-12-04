@@ -27,3 +27,7 @@ PGlite runs the actual Postgres schema and RPC locally. The same classroom tests
 ## Planner deployment check
 
 Build from the current repository source, including `classroom-backend/lesson-planner.ts`. A December 2026 deployment from an older source omitted `/lesson-planner` and `/current-lessons`, leaving the visible planner unusable. Before deploying, run the planner and current-lesson tests against PostgreSQL. After deploying, verify both routes with an existing teacher session, then verify that the planner loads and saved resources remain visible. A healthy `/health` response alone does not verify planner support. Preserve the existing database and JWT verification settings.
+
+## Preventing an older deployment from removing the planner
+
+`npm run build:classroom` now runs `scripts/check-planner-deployment.mjs` first. It rejects a worker missing either planner route or the planner dependencies. The Supabase adapter also requires the worker’s `PLANNER_API_VERSION` export, so bundling it against an older worker fails rather than silently dropping the planner. Keep the adapter and worker from the same current source checkout. The active local deployment checkout was repaired on December 4, 2026.

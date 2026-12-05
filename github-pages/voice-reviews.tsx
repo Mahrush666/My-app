@@ -1,0 +1,12 @@
+import './voice-review.css';
+import {useEffect,useState} from 'react';
+import {UiText} from './teacher-language';
+type Review={id:string;childName:string;groupId:string;unitId:string;sentence:string;reason:string;createdAt:number;status:string};
+export default function VoiceReviews({request}:{request:<T>(path:string,data?:unknown)=>Promise<T>}){
+ const [rows,setRows]=useState<Review[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(''),[playing,setPlaying]=useState<Record<string,string>>({});
+ async function load(){try{const d=await request<{reviews:Review[]}>('/voice-reviews');setRows(d.reviews);setError('')}catch(e){setError(e instanceof Error?e.message:'Could not load recordings.')}}
+ useEffect(()=>{void load()},[]);
+ async function listen(id:string){setBusy(id);try{const d=await request<{url:string}>('/voice-review-audio?id='+encodeURIComponent(id));setPlaying(p=>({...p,[id]:d.url}));setError('')}catch(e){setError(e instanceof Error?e.message:'Could not open the recording.')}finally{setBusy('')}}
+ async function mark(row:Review){setBusy(row.id);try{await request('/voice-review-mark',{id:row.id,reviewed:row.status!=='reviewed'});await load()}catch(e){setError(e instanceof Error?e.message:'Could not update the recording.')}finally{setBusy('')}}
+ return <section className="panel voice-reviews"><div className="section-heading"><h2><UiText text="Voice recordings for review 录音审核"/></h2><button onClick={()=>void load()}><UiText text="Refresh 刷新"/></button></div><p><UiText text="Families send short recordings when the speech checker is wrong or cannot run. Listen and mark each one reviewed. 家长可提交语音识别有误或无法识别的录音。"/></p>{error&&<p role="alert" className="notice">{error}</p>}{!rows.length&&<p><UiText text="No recordings yet. 暂无录音。"/></p>}{rows.map(row=><article key={row.id} className="panel"><p><strong>{row.childName}</strong> · {new Date(row.createdAt).toLocaleString()} · {row.status==='reviewed'?<UiText text="Reviewed 已审核"/>:<UiText text="New 待审核"/>}</p><p>{row.sentence}</p>{row.reason&&<p><UiText text="Parent’s note 家长留言"/>: {row.reason}</p>}<div className="teacher-presets"><button disabled={busy===row.id} onClick={()=>void listen(row.id)}><UiText text="▶ Listen 听录音"/></button><button disabled={busy===row.id} onClick={()=>void mark(row)}><UiText text={row.status==='reviewed'?'Mark new 标记待审核':'Mark reviewed 标记已审核'}/></button></div>{playing[row.id]&&<audio controls preload="none" src={playing[row.id]}/>}</article>)}</section>
+}

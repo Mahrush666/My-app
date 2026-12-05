@@ -1,5 +1,5 @@
-export const PLANNER_API_VERSION=1;
 import {lessonPlanner,currentGroupLessons,PlannerError} from './lesson-planner';
+export const PLANNER_API_VERSION=1;
 import {isCvcLesson} from '../lib/cvc-practice';
 import {exportRewardsBackup,restoreRewardsBackup} from './rewards-backup';
 import {childRewardContext,challengeKey,currentSemester,rewardProgram,saveSetting,updateRewardProgram} from './reward-program';
@@ -34,7 +34,7 @@ import {supportsActivity} from '../lib/activity-availability';
 import type {D1Database} from '@cloudflare/workers-types';
 import {lessons} from '../github-pages/lessons';
 import {activityOptions,validateSettings,type ActivityId} from '../lib/unit-activities';
-export type Env={DB:D1Database;ALLOWED_ORIGINS:string;TEACHER_PASSWORD?:string;TEACHER_PASSWORD_HASH?:string;saveQR?:(png:Uint8Array,filename:string)=>Promise<{url:string;expiresAt:number}>};
+export type Env={DB:D1Database;ALLOWED_ORIGINS:string;TEACHER_PASSWORD?:string;TEACHER_PASSWORD_HASH?:string;saveQR?:(png:Uint8Array,filename:string)=>Promise<{url:string;expiresAt:number}>;reviewStorage?:{save:(id:string,clip:Uint8Array,type:string)=>Promise<string>;url:(path:string)=>Promise<string>;remove:(path:string)=>Promise<void>}};
 const ROSTER_ID='teacher-managed-roster';
 const ROSTER_USERNAME='__teacher_roster__';
 const enc=new TextEncoder();
@@ -61,7 +61,7 @@ export async function handle(request:Request,env:Env){
  let data:Record<string,unknown>={};
  if(request.method==='POST'){
  if(!origin)throw new Failure('Open this through the classroom app.',403);
- const body=await request.text();if(body.length>(path==='/lesson-planner'?120000:path==='/rewards-backup'?2000000:path==='/qr-download'?400000:30000))throw new Failure('This request is too large.',413);
+ const body=await request.text();if(body.length>(path==='/voice-review'?1450000:path==='/lesson-planner'?120000:path==='/rewards-backup'?2000000:path==='/qr-download'?400000:30000))throw new Failure('This request is too large.',413);
  try{data=JSON.parse(body)}catch{throw new Failure('Invalid request.')}
  if(!data||typeof data!=='object'||Array.isArray(data))throw new Failure('Invalid request.');
  }
@@ -172,6 +172,40 @@ export async function handle(request:Request,env:Env){
 
  if(['/calendar','/schedule','/update-meeting','/attendance','/delete-meeting','/rename-group','/delete-student','/delete-group'].includes(path)){teacher();try{const result=await teacherTools(env.DB,path,request.method,data,new URL(request.url));if(result){if(path==='/calendar'){let scope=access!;const campus=new URL(request.url).searchParams.get('campus');if(scope.owner&&campus&&campus!=='all'){const classes=await env.DB.prepare("SELECT g.id FROM groups g LEFT JOIN group_campuses gc ON gc.group_id=g.id WHERE COALESCE(gc.campus_id,'main')=?").bind(campus).all<{id:string}>();scope={...scope,owner:false,groups:classes.results.map(g=>g.id)}}const filtered=filterCalendar(result,scope);if(!scope.owner){const students=await env.DB.prepare('SELECT id,group_id FROM children').all<{id:string;group_id:string}>();const visible=new Set(students.results.filter(c=>scope.groups.includes(c.group_id)).map(c=>c.id));filtered.marks=filtered.marks.filter((m:any)=>visible.has(m.child_id))}return respond(filtered)}return respond(result)}}catch(e){if(e instanceof Error&&'status' in e)throw new Failure(e.message,Number(e.status));throw e}}
  const childAccess=async(id:unknown)=>{const c=await env.DB.prepare(scopedChild?'SELECT * FROM children WHERE id=? AND id=?':'SELECT * FROM children WHERE id=? AND parent_id=?').bind(text(id,80),scopedChild||session.account_id).first<{id:string;group_id:string;approved:number}>();if(!c)throw new Failure('Child profile not found.',404);return c};
+ if(path==='/voice-review'&&request.method==='POST'){
+  requireValue(env.reviewStorage,'Recording review is temporarily unavailable.');
+  const child=await childAccess(data.childId);requireValue(child.approved,'Your teacher needs to approve this profile.');
+  const type=text(data.type,40);requireValue(['audio/wav','audio/webm','audio/mp4'].includes(type),'Unsupported recording format.');
+  const encoded=typeof data.audio==='string'?data.audio:'';requireValue(encoded.length>100&&encoded.length<1400000&&/^[A-Za-z0-9+/]+={0,2}$/.test(encoded),'Recording must be shorter than 10 seconds.');
+  const clip=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));requireValue(clip.length<=1048576,'Recording is too large.');
+  const existing=await env.DB.prepare("SELECT key,value FROM config WHERE key LIKE 'voice_review:%'").all<{key:string;value:string}>();
+  const count=existing.results.filter(r=>{try{const v=JSON.parse(r.value) as {childId:string;createdAt:number};return v.childId===child.id&&v.createdAt>now-30*86400000}catch{return false}}).length;
+  requireValue(count<20,'Too many recordings were sent this month. Please ask your teacher.');
+  const id=crypto.randomUUID(),sentence=text(data.sentence,240),unitId=text(data.unitId,80),reason=text(data.reason,300);
+  requireValue(sentence,'Choose a sentence to send.');
+  const storagePath=await env.reviewStorage!.save(id,clip,type);
+  const record={id,childId:child.id,groupId:child.group_id,unitId,sentence,reason,storagePath,createdAt:now,status:'new'};
+  try{await env.DB.prepare('INSERT INTO config(key,value) VALUES(?,?)').bind('voice_review:'+id,JSON.stringify(record)).run()}catch(e){await env.reviewStorage!.remove(storagePath).catch(()=>{});throw e}
+  return respond({id,saved:true});
+ }
+ if(path.startsWith('/voice-reviews')||path==='/voice-review-audio'||path==='/voice-review-mark'){
+  teacher();requireValue(env.reviewStorage,'Recording review is temporarily unavailable.');
+  const visible=(groupId:string)=>access!.owner||access!.groups.includes(groupId);
+  if(path==='/voice-reviews'&&request.method==='GET'){
+   const rows=await env.DB.prepare("SELECT key,value FROM config WHERE key LIKE 'voice_review:%'").all<{key:string;value:string}>();
+   const children=await env.DB.prepare('SELECT id,name,group_id FROM children').all<{id:string;name:string;group_id:string}>();
+   const names=new Map(children.results.map(c=>[c.id,c]));
+   const reviews=rows.results.flatMap(row=>{try{const v=JSON.parse(row.value) as {id:string;childId:string;groupId:string;unitId:string;sentence:string;reason:string;createdAt:number;status:string};const child=names.get(v.childId);return child&&visible(child.group_id)?[{id:v.id,childName:child.name,groupId:child.group_id,unitId:v.unitId,sentence:v.sentence,reason:v.reason,createdAt:v.createdAt,status:v.status}]:[]}catch{return []}}).sort((a,b)=>b.createdAt-a.createdAt).slice(0,100);
+   return respond({reviews});
+  }
+  const id=path==='/voice-review-mark'?text(data.id,80):text(new URL(request.url).searchParams.get('id'),80);
+  requireValue(/^[a-f0-9-]{36}$/.test(id),'Recording not found.');
+  const row=await env.DB.prepare('SELECT value FROM config WHERE key=?').bind('voice_review:'+id).first<{value:string}>();requireValue(row,'Recording not found.');
+  const review=JSON.parse(row!.value) as {childId:string;groupId:string;storagePath:string;status:string};
+  const child=await env.DB.prepare('SELECT group_id FROM children WHERE id=?').bind(review.childId).first<{group_id:string}>();requireValue(child&&visible(child.group_id),'Recording not found.');
+  if(path==='/voice-review-audio'&&request.method==='GET')return respond({url:await env.reviewStorage!.url(review.storagePath)});
+  if(path==='/voice-review-mark'&&request.method==='POST'){review.status=data.reviewed===true?'reviewed':'new';await env.DB.prepare('UPDATE config SET value=? WHERE key=?').bind(JSON.stringify(review),'voice_review:'+id).run();return respond({saved:true})}
+ }
  if(path==='/rewards-backup'){
   teacher();
   if(!access!.owner)throw new Failure('Only the owner can manage rewards backups.',403);

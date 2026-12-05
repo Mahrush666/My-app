@@ -21,6 +21,12 @@ export function similarReadingWords(first:string,second:string):boolean{
 export function wordAudioPool(vocabulary:Word[]):Word[]{return vocabulary.some(w=>w.id?.startsWith('sp2-u'))?[...vocabulary,...smartPhonics2Unit1.words,...smartPhonics2Unit2.words,...smartPhonics2Unit3.words]:vocabulary}
 
 export function wordAudioChoices(word:Word,vocabulary:Word[]):Word[]{
+ // In the short-i lesson, similar CVC words are the point of the exercise.
+ if(word.id?.startsWith('act3-u3-extra-')){
+  const peers=shuffle(vocabulary.filter(w=>w.en!==word.en&&w.category===word.category));
+  const others=shuffle(vocabulary.filter(w=>w.en!==word.en&&w.category!==word.category));
+  return shuffle([word,...peers.slice(0,2),...others.slice(0,3-Math.min(2,peers.length))]);
+ }
  // Pair practice deliberately contrasts nearby blends (am/an, ed/en, ib/id).
  if(word.id?.startsWith('phonics-basics-'))return shuffle([word,...shuffle(vocabulary.filter(w=>w.en!==word.en)).slice(0,3)]);
  // Extra choices only: the review queue and credit still belong to the current unit.

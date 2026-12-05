@@ -23,7 +23,7 @@ export default function LocalSpeechTrial({vocabulary=defaultWords,embedded=false
  const [support,setSupport]=useState(0);
  const [passed,setPassed]=useState<string[]>([]),[pending,setPending]=useState<{word:typeof defaultWords[number];correct:boolean;text:string}|null>(null);
  const answerRef=useRef(onAnswer);answerRef.current=onAnswer;const currentWord=useRef(word);currentWord.current=word;
- async function saveResult(result:{word:typeof defaultWords[number];correct:boolean;text:string}){setStatus('saving');setPending(null);try{await answerRef.current?.(result.word,result.correct,result.text);if(!alive.current)return;if(result.correct)setPassed(ids=>[...new Set([...ids,result.word.id||result.word.en])]);setMessage(result.correct?'⭐ Correct! Good job! 答对了！':'Let’s try again. The checker may have misheard you. 再试一次，系统可能没听清。');}catch{if(alive.current){setPending(result);setMessage('Could not save. Tap Retry save. 暂未保存，请重试。')}}finally{if(alive.current)setStatus('ready')}}
+ async function saveResult(result:{word:typeof defaultWords[number];correct:boolean;text:string}){setStatus('saving');setPending(null);try{await answerRef.current?.(result.word,result.correct,result.text);if(!alive.current)return;if(result.correct)setPassed(ids=>[...new Set([...ids,result.word.id||result.word.en])]);setMessage(result.correct?'⭐ Correct! Good job! 答对了！':'Let’s try again. The checker may have misheard you. 再试一次，系统可能没听清。');}catch{if(alive.current){setPending(result);setMessage('Could not save. Tap Retry save. 暂未保存，请重试。');setProblem('The recording was checked, but the homework result could not be saved. Please retry saving. 录音已检查，但作业结果未保存，请重试保存。')}}finally{if(alive.current)setStatus('ready')}}
  function releaseOnline(){if(onlineTimer.current)clearTimeout(onlineTimer.current);onlineTimer.current=null;if(onlineRecorder.current?.state==='recording'){onlineRecorder.current.onstop=null;onlineRecorder.current.stop();}onlineRecorder.current=null;onlineStream.current?.getTracks().forEach(t=>t.stop());onlineStream.current=null;}
  function release(){if(recordTimer.current)clearTimeout(recordTimer.current);pendingStream.current?.getTracks().forEach(t=>t.stop());pendingStream.current=null;const c=capture.current;capture.current=null;if(c){c.node.onaudioprocess=null;c.node.disconnect();c.source.disconnect();c.gain.disconnect();c.stream.getTracks().forEach(t=>t.stop());void c.ctx.close();}}
  function reset(){generation.current++;release();releaseOnline();worker.current?.terminate();worker.current=null;if(timer.current)clearTimeout(timer.current);setStatus('off');}
@@ -31,7 +31,7 @@ export default function LocalSpeechTrial({vocabulary=defaultWords,embedded=false
  function deadline(ms:number){if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>{reset();setMessage('This device is taking too long. 处理时间过长。');setOnlineFallback(true);setProblem('The phone could not finish checking this recording. This does not mean your child said it wrong. 手机无法完成语音检查，不代表孩子说错了。')},ms)}
  function enable(){
  reset();setMessage('');setPercent(0);setCached(null);
- if(!window.Worker||!window.WebAssembly){setMessage('This browser cannot run the trial. Please try Chrome or Safari.');return;}
+ if(!window.Worker||!window.WebAssembly){setOnlineFallback(true);setProblem('This browser cannot run the voice checker on the phone. Your child has not been judged. 此浏览器无法运行本机语音检查，孩子的回答尚未被判断。');return;}
  setStatus('download');
  try{
  const w=new Worker(publicAsset('local-speech/worker.js'),{type:'module'});worker.current=w;deadline(240000);
@@ -44,7 +44,7 @@ export default function LocalSpeechTrial({vocabulary=defaultWords,embedded=false
  if(data.type==='error'){reset();setOnlineFallback(true);setMessage('Voice checking stopped on this device. 本机语音检查已停止。');setProblem(/out of memory/i.test(data.message)?'This phone ran out of memory while checking the recording. Your child’s answer has not been judged. 手机在检查录音时内存不足，孩子的回答尚未被判断。':'This device could not check the recording. Your child’s answer has not been judged. 此设备无法检查录音，孩子的回答尚未被判断。')}
  };
  w.postMessage({type:'prepare'});
- }catch{reset();setMessage('Local speech checking could not start. Please try another browser.')}
+ }catch{reset();setOnlineFallback(true);setProblem('This browser could not start local voice checking. Your child has not been judged. 此浏览器无法启动本机语音检查，孩子的回答尚未被判断。')}
  }
  async function onlineCheck(clip:Blob,expected:typeof defaultWords[number]){
   setStatus('checking');setMessage('Checking online… 正在在线检查…');
@@ -52,7 +52,7 @@ export default function LocalSpeechTrial({vocabulary=defaultWords,embedded=false
   try{const endpoint=await speechEndpoint();if(!endpoint)throw Error('not_configured');const result=await checkSpeech(endpoint,clip,controller.signal);
    if(!alive.current)return;if(result.status!=='recognized'){setStatus('ready');setMessage('Could not hear clearly. Please try again. 没听清，请再试一次。');return}
    setTranscript(result.transcript);await saveResult({word:expected,correct:speechMatches(result.transcript,expected.sentence),text:result.transcript});
-  }catch(error){if(alive.current){setStatus('ready');setMessage(speechFailureMessage(error))}}finally{clearTimeout(timeout)}
+  }catch(error){if(alive.current){setStatus('ready');setMessage(speechFailureMessage(error));setProblem('The online voice checker could not be reached. Your child’s answer has not been judged. You can retry or send the recording to the teacher. 无法连接在线语音检查，孩子的回答尚未被判断。可以重试或将录音发送给老师。')}}finally{clearTimeout(timeout)}
  }
  async function onlineRecord(){
   if(!onlineConsent){setMessage('Please allow online checking first. 请先同意在线语音检查。');return}

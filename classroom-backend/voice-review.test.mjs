@@ -19,11 +19,14 @@ test('parent and homework QR can submit a clip; only the teacher can list and pl
  assert.equal((await api('/voice-review',{...sample,type:'text/plain'},parent)).status,400);
  const sent=await api('/voice-review',sample,parent);assert.equal(sent.status,200,JSON.stringify(sent.body));assert.equal(saved.size,1);
  const id=sent.body.id;
+ const qr=(await api('/student-link',{childId:child},teacher)).body.access;
+ const student=(await api('/student-login',{access:qr})).body.token;
+ assert.equal((await api('/voice-review',sample,student)).status,200);
  assert.equal((await api('/voice-reviews',undefined,parent)).status,403);
  assert.equal((await api('/voice-review-audio?id='+id,undefined,other)).status,403);
  const list=await api('/voice-reviews',undefined,teacher);assert.equal(list.body.reviews[0].childName,'Amy');
  assert.equal((await api('/voice-review-audio?id='+id,undefined,teacher)).body.url,'https://private.test/reviews/'+id+'.wav');
  assert.equal((await api('/voice-review-mark',{id,reviewed:true},teacher)).status,200);
- assert.equal((await api('/voice-reviews',undefined,teacher)).body.reviews[0].status,'reviewed');
+ assert.equal((await api('/voice-reviews',undefined,teacher)).body.reviews.find(r=>r.id===id).status,'reviewed');
  await DB.sqlite.close();
 });

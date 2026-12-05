@@ -17,5 +17,5 @@ const sourceUnits=[
  [12,'Fairy tale',['Princess, prince, Spider-man','I want to be a (princess) etc.','Batman, Ultra-man, unicorn, dragon','I want to be a (Batman) etc.','Cool. (Batman) is cool etc.','Review'],['princess','prince','Spider-man','Batman','Ultra-man','unicorn','dragon','cool'],'Name story characters, say who they want to be, and describe them.'],
 ] as const;
 export const nurseryCourse={book:'Nursery',title:'Nursery · Course map',description:'Twelve themed units, each with six lessons. Begin the first classes with a classroom routine: basic language, behaviour, rewards and seating.',units:sourceUnits.map(([number,title,topics,vocabulary,language]):CourseUnitInfo=>({number,title,vocabulary:[...vocabulary],language,outcomes:topics.map((topic,i)=>'Lesson '+(i+1)+': '+topic).join('\n'),grammar:[]}))};
-export const nurseryPlannerLessons:OfficialPlannerLesson[]=sourceUnits.flatMap(([unit,title,topics])=>topics.map((topic,i)=>({id:`nursery-u${unit}-lesson${i+1}`,book:'Nursery',unit,unitTitle:title,title:`Lesson ${i+1} · ${topic}`})));
+export const nurseryPlannerLessons:OfficialPlannerLesson[]=sourceUnits.flatMap(([unit,title,topics])=>topics.map((topic,i)=>({id:`extra-nursery-u${unit}-lesson${i+1}`,book:'Nursery',unit,unitTitle:title,title:`Lesson ${i+1} · ${topic}`})));
 

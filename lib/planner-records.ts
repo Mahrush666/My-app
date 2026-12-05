@@ -5,7 +5,7 @@ type PlannerRequest=<T>(path:string,data?:unknown)=>Promise<T>;
 // Stable IDs make repeated loads safe, and existing records are never overwritten.
 export async function loadPlannerRecords(request:PlannerRequest):Promise<{records:PlannerRecord[]}>{
  let {records}=await request<{records:PlannerRecord[]}>('/lesson-planner');
- for(const lesson of officialPlannerLessons.filter(l=>l.id.startsWith('extra-'))){
+ for(const lesson of officialPlannerLessons.filter(l=>l.id.startsWith('extra-official-'))){
   const matches=(r:PlannerRecord)=>r.kind==='lesson'&&r.id===lesson.id&&r.book===lesson.book&&r.unit===lesson.unit&&!r.groupId;
   if(records.some(matches))continue;
   if(records.some(r=>r.kind==='lesson'&&r.id===lesson.id))throw Error('A shared lesson has conflicting details. Please contact the teacher.');

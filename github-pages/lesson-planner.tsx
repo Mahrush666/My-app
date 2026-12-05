@@ -5,6 +5,7 @@ import CourseInfo from './course-info';
 import {UiText,useTeacherText} from './teacher-language';
 import {freshId,plannerBooks,plannerUnits,plannerCurriculum,plannerSuggestion,templateBlocks,type PlannerRecord,type PlannerPlan,type PlannerProgress,type PlannerUnit,type PlannerResource,type PlannerProfile,type PlannerLesson,type PlannerBlock} from '../lib/lesson-planner';
 import {officialLessonPlans,isOfficialPlan,copyPlannerPlan} from '../lib/official-lesson-plans';
+import {officialPlannerLessons} from '../lib/official-planner-curriculum';
 import {notionGameResources,notionGameTags} from '../lib/notion-games';
 import './lesson-planner.css';
 type Request=<T>(path:string,data?:unknown)=>Promise<T>;
@@ -79,8 +80,16 @@ export default function LessonPlanner({groups,request,onDirtyChange,initialGroup
  function edit(record:PlannerRecord){if(!leave())return;setDraft(structuredClone(record));setDirty(false)}
  function create(record:PlannerRecord){if(!leave())return;setDraft(record);setDirty(true)}
  function patch(values:object){setDraft(old=>old?{...old,...values} as PlannerRecord:old);setDirty(true);setNotice('')}
+ async function ensureNurseryLesson(lessonId:string){
+  if(!lessonId.startsWith('extra-nursery-')||records.some(r=>r.kind==='lesson'&&r.id===lessonId))return;
+  const lesson=officialPlannerLessons.find(l=>l.id===lessonId&&l.book==='Nursery');
+  if(!lesson)throw Error('Nursery lesson not found. Reload the planner.');
+  const record:PlannerLesson={kind:'lesson',id:lesson.id,groupId:'',book:'Nursery',unit:lesson.unit,title:lesson.title,afterId:'',focus:'Nursery course map.',revision:0,updatedAt:0};
+  try{const result=await requestRef.current<{record:PlannerLesson}>('/lesson-planner',{record});setRecords(old=>[...old,result.record])}
+  catch(error){const latest=await requestRef.current<{records:PlannerRecord[]}>('/lesson-planner');if(!latest.records.some(r=>r.kind==='lesson'&&r.id===lessonId))throw error;setRecords(latest.records)}
+ }
  async function reload(){if(!leave())return;setBusy(true);try{const d=await loadPlannerRecords((path,data)=>requestRef.current(path,data));setRecords(d.records);setLoaded(true)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- async function save(){if(!draft||busy||(draft.kind==='plan'&&isOfficialPlan(draft)))return;setBusy(true);setError('');try{const d=await requestRef.current<{record:PlannerRecord}>('/lesson-planner',{record:draft});setRecords(old=>[...old.filter(r=>r.kind!==d.record.kind||r.id!==d.record.id),d.record]);setDraft(d.record);setDirty(false);setNotice(t("Saved online ✓ 已在线保存"));if(d.record.kind==='lesson')setLesson(d.record.id);if(d.record.kind==='unit'){setBook(d.record.book);setUnit(d.record.unit);setLesson('')}}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ async function save(){if(!draft||busy||(draft.kind==='plan'&&isOfficialPlan(draft)))return;setBusy(true);setError('');try{if(draft.kind==='plan'||draft.kind==='progress')await ensureNurseryLesson(draft.lessonId);if(draft.kind==='lesson')await ensureNurseryLesson(draft.afterId);const d=await requestRef.current<{record:PlannerRecord}>('/lesson-planner',{record:draft});setRecords(old=>[...old.filter(r=>r.kind!==d.record.kind||r.id!==d.record.id),d.record]);setDraft(d.record);setDirty(false);setNotice(t("Saved online ✓ 已在线保存"));if(d.record.kind==='lesson')setLesson(d.record.id);if(d.record.kind==='unit'){setBook(d.record.book);setUnit(d.record.unit);setLesson('')}}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  function chooseGroup(id:string){if(!leave())return;setGroup(id);const p=records.find((r):r is PlannerProgress=>r.kind==='progress'&&r.groupId===id);setBook(p?.book||'ACT2');setUnit(p?.unit??1);setLesson(p?.lessonId||'')}
  function newProgress(){create(progress||{kind:'progress',id:groupId,groupId,book,unit,lessonId,profileId:'',age:'',level:'',difficulty:'',notes:'',revision:0,updatedAt:0})}
  async function saveNewBook(name:string,number:number,title:string){
@@ -93,7 +102,7 @@ export default function LessonPlanner({groups,request,onDirtyChange,initialGroup
  async function setCurrent(){
   if(!groupId||!selected||!leave())return;
   const record:PlannerProgress={kind:'progress',id:groupId,groupId,profileId:'',age:'',level:'',difficulty:'',notes:'',revision:0,updatedAt:0,...progress,book,unit,lessonId};
-  setBusy(true);try{const d=await requestRef.current<{record:PlannerRecord}>('/lesson-planner',{record});setRecords(old=>[...old.filter(r=>r.kind!==d.record.kind||r.id!==d.record.id),d.record]);setNotice(t("Current lesson saved for this group ✓ 已保存本班当前课程"))}catch(e){setError((e as Error).message)}finally{setBusy(false)}
+  setBusy(true);try{await ensureNurseryLesson(record.lessonId);const d=await requestRef.current<{record:PlannerRecord}>('/lesson-planner',{record});setRecords(old=>[...old.filter(r=>r.kind!==d.record.kind||r.id!==d.record.id),d.record]);setNotice(t("Current lesson saved for this group ✓ 已保存本班当前课程"))}catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
  function newLesson(focus=''){create({kind:'lesson',id:'extra-'+freshId(),groupId,book,unit,title:focus?'Extra phonics / CVC practice':'',afterId:lessonId||curriculum.at(-1)?.id||'',focus,revision:0,updatedAt:0})}
  function newPlan(source?:PlannerPlan){if(!groupId||!selected)return;create(source?copyPlannerPlan(source,groupId):{kind:'plan',id:freshId(),groupId,lessonId:selected.id,book,unit,title:selected.title,date:'',duration:40,status:'draft',objectives:selected.focus||'',comments:'',blocks:templateBlocks(template,40),revision:0,updatedAt:0})}

@@ -1,6 +1,8 @@
 // Planning-only lessons from supplied official manuals; these do not add homework exercises.
+import {nurseryPlannerLessons} from './nursery-course';
 export type OfficialPlannerLesson={id:string;book:string;unit:number;title:string;unitTitle?:string};
 export const officialPlannerLessons:OfficialPlannerLesson[]=[
+ ...nurseryPlannerLessons,
  {id:'extra-official-play1-od1',book:'Play 1',unit:0,unitTitle:'Open Doors & Review',title:'Open Door 1 · Topics 1–2'},
  {id:'extra-official-play1-od2',book:'Play 1',unit:0,unitTitle:'Open Doors & Review',title:'Open Door 2 · Topics 3–5'},
  {id:'extra-official-play1-s1',book:'Play 1',unit:0,unitTitle:'Open Doors & Review',title:'Review Session 1 · Topics 1–4'},

@@ -1,4 +1,5 @@
 import type {Lesson} from './lessons';
+import recordings from '../lib/act3-u3-extra-audio.json';
 
 const groups:[string,[string,string][]][]=[
  ['in',[['pin','别针'],['tin','锡罐'],['fin','鱼鳍'],['bin','垃圾箱']]],
@@ -16,5 +17,6 @@ export const act3Unit3Extra:Lesson={
  words:groups.flatMap(([ending,words])=>words.map(([en,zh])=>({
   id:'act3-u3-extra-'+en,en,zh,icon:'',category:'-'+ending,sentence:en,
   highlightedEnding:ending,spellingParts:[en[0],...ending],
+  recording:'lesson-audio/'+recordings[en as keyof typeof recordings],
  }))),readings:[],
 };

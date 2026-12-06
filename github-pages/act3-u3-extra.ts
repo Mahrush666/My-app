@@ -16,6 +16,6 @@ export const act3Unit3Extra:Lesson={
  words:groups.flatMap(([ending,words])=>words.map(([en,zh])=>({
   id:'act3-u3-extra-'+en,en,zh,icon:'',category:'-'+ending,sentence:en,
   highlightedEnding:ending,spellingParts:[en[0],...ending],
-  recording:'lesson-audio/act3-u3-extra/'+en+'.mp3',
+  recording:'lesson-audio/act3-u3-extra-clear-20261206/'+en+'.mp3',
  }))),readings:[],
 };

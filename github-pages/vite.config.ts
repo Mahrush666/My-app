@@ -111,6 +111,15 @@ for(const asset of starterU9Media.assets){
  if(createHash('sha256').update(data).digest('hex')!==asset.sha256)throw Error('Starter Unit 9 media is incomplete');
  writeFileSync(starterU9Public+'/'+asset.file,data);
 }
+// ACT3 Unit 8 Story: reconstruct the mobile video and complete simplified narration.
+const cookieDir=root+'/lesson-media/act3-u8-story';
+const cookieMedia=JSON.parse(readFileSync(cookieDir+'/manifest.json','utf8')) as {assets:{file:string;sha256:string;parts:string[]}[]};
+mkdirSync(root+'/public/lessons/act3-u8-story',{recursive:true});
+for(const asset of cookieMedia.assets){
+ const data=Buffer.concat(asset.parts.map(part=>readFileSync(cookieDir+'/'+part)));
+ if(createHash('sha256').update(data).digest('hex')!==asset.sha256)throw Error('ACT3 Story media is incomplete: '+asset.file);
+ writeFileSync(root+'/public/lessons/act3-u8-story/'+asset.file,data);
+}
 export default defineConfig({
   root: root + '/github-pages',
   base: process.env.PAGES_BASE || './',

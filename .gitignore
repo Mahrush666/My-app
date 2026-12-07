@@ -62,3 +62,7 @@ next-env.d.ts
 
 /speech-runtime/node_modules/
 /public/local-speech/
+
+# Reconstructed ACT3 Unit 8 classroom video
+/public/lessons/act3-u8-story/gingerbread-man.mp4
+/public/lessons/act3-u8-story/story-narration.mp3

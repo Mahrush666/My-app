@@ -71,7 +71,7 @@ export const act3Unit8Story:Lesson={
       "zh": "猪",
       "icon": "",
       "category": "The Cookie Man",
-      "picture": "lessons/act3-u8-story/pig.webp",
+      "picture": "lessons/act3-u8-story/pig-v2.webp",
       "sentence": "The pig sees the cookie man.",
       "recording": "lessons/act3-u8-story/audio-04.mp3",
       "sentenceRecording": "lessons/act3-u8-story/audio-16.mp3"
@@ -104,7 +104,7 @@ export const act3Unit8Story:Lesson={
       "zh": "狐狸",
       "icon": "",
       "category": "The Cookie Man",
-      "picture": "lessons/act3-u8-story/fox.webp",
+      "picture": "lessons/act3-u8-story/fox-v2.webp",
       "sentence": "The cookie man meets a fox.",
       "recording": "lessons/act3-u8-story/audio-07.mp3",
       "sentenceRecording": "lessons/act3-u8-story/audio-22.mp3"
@@ -126,7 +126,7 @@ export const act3Unit8Story:Lesson={
       "zh": "背部",
       "icon": "",
       "category": "The Cookie Man",
-      "picture": "lessons/act3-u8-story/back.webp",
+      "picture": "lessons/act3-u8-story/back-v2.webp",
       "sentence": "The cookie man rides on the fox’s back.",
       "recording": "lessons/act3-u8-story/audio-11.mp3",
       "sentenceRecording": "lessons/act3-u8-story/audio-23.mp3"

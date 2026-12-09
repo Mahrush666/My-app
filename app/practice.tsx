@@ -62,7 +62,7 @@ function PracticeContent({preview=false,completedActivities=[],completedQuestion
  const isRestaurantFood=Boolean(unitId?.startsWith('act3-u8-lesson'));
  const isClockReadingWords=unitId==='pu1-u8-reading-p1'||isRestaurantFood||isFamilyAndJobs||isSpellingExtra;
  const isMyPalsNumbers=Boolean(unitId?.startsWith('my-pals-basic-numbers-'));
- const progressiveSpelling=Boolean(isCvcLesson(unitId)||isMyPalsNumbers||isSpellingExtra||/^smart-phonics2-u[456]$/.test(unitId||'')||unitId?.startsWith('beehive1-')||unitId?.startsWith('play2-')||unitId?.startsWith('play1-')||(unitId?.startsWith('pu1-')&&unitId.includes('-vocabulary')));
+ const progressiveSpelling=Boolean(unitId?.startsWith('phonics-basics-bob-books-')||isCvcLesson(unitId)||isMyPalsNumbers||isSpellingExtra||/^smart-phonics2-u[456]$/.test(unitId||'')||unitId?.startsWith('beehive1-')||unitId?.startsWith('play2-')||unitId?.startsWith('play1-')||(unitId?.startsWith('pu1-')&&unitId.includes('-vocabulary')));
  const gameIds=progressiveSpelling?['reactor','match','ward','sprint','dungeon']:['reactor','match','spell','ward','sprint','dungeon'];
  const games=activities.filter(a=>gameIds.includes(a));
  const availableTabs=onlyDue?["cards"]:orderedHomework?homeworkTabs(activities):[...activities.filter(a=>(a!=='story'||Boolean(story))&&(a!=='video'||Boolean(videos?.length))&&![...gameIds,'story-quiz','story-order'].includes(a)),...(activities.some(a=>a==='story-quiz'||a==='story-order')?["story-practice"]:[]),...(games.length?["games"]:[])];

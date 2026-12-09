@@ -1,3 +1,4 @@
+import {bobBooksSet1Dot} from './bob-books-set1-dot';
 import {act3Unit8Story} from './act3-u8-story';
 import {act3Unit8Lesson21} from './act3-u8-ordering';
 import {act3Unit3Extra} from './act3-u3-extra';
@@ -70,6 +71,7 @@ const actionWords: Word[] = [
 ].map(([en,zh,icon])=>({id:'pu-starter-u7-'+en,en,zh,icon,picture:'lessons/pu-starter-u7-lesson1/'+en+'.webp',category:'Free time',sentence:'I can '+en+'.'}));
 export const lessons: Lesson[] = ([
  phonicsBasicsPairs,
+ bobBooksSet1Dot,
  sportsActionsDungeon,
  play1Unit5Lesson1,
  play1Unit5Lesson2,

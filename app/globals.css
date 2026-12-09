@@ -223,3 +223,5 @@
 .story-listening-pictures.story-order-pictures img {
   width: 100%;
 }
+
+.story-source-credit{font-size:.875rem;line-height:1.5;opacity:.75;margin-top:1.5rem}

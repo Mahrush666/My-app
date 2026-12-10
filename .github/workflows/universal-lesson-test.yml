@@ -21,3 +21,13 @@ jobs:
           ln -s /tmp/wordquest-validator/node_modules node_modules
       - name: Run validator regression tests
         run: node --experimental-strip-types --test scripts/check-universal-lesson.mjs
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:pages

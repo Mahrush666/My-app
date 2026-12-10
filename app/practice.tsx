@@ -41,12 +41,12 @@ import { nextReview,reviewCards } from '@/lib/review-schedule';
 import type { ActivityDraft } from '@/lib/classroom-types';
 import { words, speak, loadProgress, saveProgress, type Progress } from "./words";
 const SentenceSpeaking=lazy(()=>import('../github-pages/local-speech-trial'));
-type PracticeProps={preview?:boolean;completedActivities?:string[];completedQuestions?:string[];spellingScope?:string;sentencePractice?:SentencePractice[];readingStory?:IllustratedReading;story?:PictureStory;videos?:LessonVideo[];activities?:ActivityId[];vocabulary?:typeof words;readings?:import("@/lib/classroom-types").ReadingPassage[];unitId?:string;initialProgress?:Progress;onActivity?:(event:import("@/lib/classroom-types").ActivityDraft)=>Promise<void>;onSendVoiceReview?:(clip:Blob,sentence:string,reason:string)=>Promise<void>;age?:string;onlyDue?:boolean;homework?:boolean;homeworkSequence?:boolean;mediaLesson?:LessonMedia;onMediaReady?:(ready:boolean)=>void};
+type PracticeProps={exerciseSettings?:{spellingMode:'standard'|'progressive'};preview?:boolean;completedActivities?:string[];completedQuestions?:string[];spellingScope?:string;sentencePractice?:SentencePractice[];readingStory?:IllustratedReading;story?:PictureStory;videos?:LessonVideo[];activities?:ActivityId[];vocabulary?:typeof words;readings?:import("@/lib/classroom-types").ReadingPassage[];unitId?:string;initialProgress?:Progress;onActivity?:(event:import("@/lib/classroom-types").ActivityDraft)=>Promise<void>;onSendVoiceReview?:(clip:Blob,sentence:string,reason:string)=>Promise<void>;age?:string;onlyDue?:boolean;homework?:boolean;homeworkSequence?:boolean;mediaLesson?:LessonMedia;onMediaReady?:(ready:boolean)=>void};
 export default function Practice(props:PracticeProps){
  const media=props.mediaLesson||{words:props.vocabulary||words,readings:props.readings||passages,story:props.story,readingStory:props.readingStory,videos:props.videos,sentencePractice:props.sentencePractice};
  return <LessonAssets lesson={media} onReady={props.onMediaReady}><LessonCourseInfo lessonId={props.unitId}/>{props.unitId==='act3-u3-extra'&&<ShortIGuide/>}<PracticeContent {...props}/></LessonAssets>;
 }
-function PracticeContent({preview=false,completedActivities=[],completedQuestions,spellingScope,vocabulary=words,readings=passages,unitId,initialProgress,onActivity,onSendVoiceReview,homework=false,homeworkSequence=true,age,onlyDue=false,sentencePractice,story,readingStory,videos,activities:requestedActivities=allActivities}:PracticeProps){
+function PracticeContent({exerciseSettings,preview=false,completedActivities=[],completedQuestions,spellingScope,vocabulary=words,readings=passages,unitId,initialProgress,onActivity,onSendVoiceReview,homework=false,homeworkSequence=true,age,onlyDue=false,sentencePractice,story,readingStory,videos,activities:requestedActivities=allActivities}:PracticeProps){
  useEffect(()=>{prepareAnswerSounds();prepareCelebration();return stopAnswerSounds},[]);
  const [replay,setReplay]=useState(0),[localDone,setLocalDone]=useState<string[]>([]);
  const finishedActivities=[...completedActivities,...localDone];
@@ -62,7 +62,7 @@ function PracticeContent({preview=false,completedActivities=[],completedQuestion
  const isRestaurantFood=Boolean(unitId?.startsWith('act3-u8-lesson'));
  const isClockReadingWords=unitId==='pu1-u8-reading-p1'||isRestaurantFood||isFamilyAndJobs||isSpellingExtra;
  const isMyPalsNumbers=Boolean(unitId?.startsWith('my-pals-basic-numbers-'));
- const progressiveSpelling=Boolean(unitId?.startsWith('phonics-basics-bob-books-')||isCvcLesson(unitId)||isMyPalsNumbers||isSpellingExtra||/^smart-phonics2-u[456]$/.test(unitId||'')||unitId?.startsWith('beehive1-')||unitId?.startsWith('play2-')||unitId?.startsWith('play1-')||(unitId?.startsWith('pu1-')&&unitId.includes('-vocabulary')));
+ const progressiveSpelling=exerciseSettings ? exerciseSettings.spellingMode==='progressive' : Boolean(unitId?.startsWith('phonics-basics-bob-books-')||isCvcLesson(unitId)||isMyPalsNumbers||isSpellingExtra||/^smart-phonics2-u[456]$/.test(unitId||'')||unitId?.startsWith('beehive1-')||unitId?.startsWith('play2-')||unitId?.startsWith('play1-')||(unitId?.startsWith('pu1-')&&unitId.includes('-vocabulary')));
  const gameIds=progressiveSpelling?['reactor','match','ward','sprint','dungeon']:['reactor','match','spell','ward','sprint','dungeon'];
  const games=activities.filter(a=>gameIds.includes(a));
  const availableTabs=onlyDue?["cards"]:orderedHomework?homeworkTabs(activities):[...activities.filter(a=>(a!=='story'||Boolean(story))&&(a!=='video'||Boolean(videos?.length))&&![...gameIds,'story-quiz','story-order'].includes(a)),...(activities.some(a=>a==='story-quiz'||a==='story-order')?["story-practice"]:[]),...(games.length?["games"]:[])];

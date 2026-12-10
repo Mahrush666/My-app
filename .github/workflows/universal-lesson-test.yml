@@ -1,0 +1,23 @@
+name: Universal lesson validator
+on:
+  push:
+    branches: [feature/lesson-importer]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated validator dependency
+        run: |
+          mkdir -p /tmp/wordquest-validator
+          npm install --prefix /tmp/wordquest-validator --ignore-scripts --no-audit --no-fund zod@3.25.76
+          ln -s /tmp/wordquest-validator/node_modules node_modules
+      - name: Run validator regression tests
+        run: node --experimental-strip-types --test scripts/check-universal-lesson.mjs

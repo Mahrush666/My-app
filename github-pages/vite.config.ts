@@ -1,9 +1,11 @@
+import {reconstructLessonPack} from '../scripts/reconstruct-lesson-pack.mjs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
+reconstructLessonPack(root,'pu1-u8-literature');
 // Reassemble the lesson video from small uploadable files before Vite copies public assets.
 const mediaDir = root + '/lesson-media/pu1-u9-landscapes';
 const mediaManifest = JSON.parse(readFileSync(mediaDir + '/manifest.json', 'utf8')) as {parts:string[];sha256:string};

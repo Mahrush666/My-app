@@ -1,0 +1,18 @@
+{
+  "sha256": "12a7bc82b7a08c5db6cf0a821a621a1577d6f05d2b0675893423f8efbc8b6f92",
+  "parts": [
+    "assets-000.bin",
+    "assets-001.bin",
+    "assets-002.bin",
+    "assets-003.bin",
+    "assets-004.bin",
+    "assets-005.bin",
+    "assets-006.bin",
+    "assets-007.bin",
+    "assets-008.bin",
+    "assets-009.bin",
+    "assets-010.bin",
+    "assets-011.bin"
+  ],
+  "assets": 124
+}

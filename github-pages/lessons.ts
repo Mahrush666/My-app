@@ -66,7 +66,7 @@ import type {PictureStory} from '../lib/picture-story';
 import type {ActivityId} from '../lib/unit-activities';
 import type { Word } from '../app/words';
 import type { ReadingPassage } from '../lib/classroom-types';
-export type Lesson = { id: string; book: string; title: string; unit?:{id:string;number:number;title:string;extra?:boolean}; lessonTitle?:string; words: Word[]; readings: ReadingPassage[]; story?:PictureStory; readingStory?:IllustratedReading; videos?:LessonVideo[]; sentencePractice?:import('../lib/sentence-practice').SentencePractice[]; defaultAge?:string; defaultActivities?:ActivityId[]; allowedActivities?:ActivityId[] };
+export type Lesson = { id: string; book: string; title: string; unit?:{id:string;number:number;title:string;extra?:boolean}; lessonTitle?:string; words: Word[]; readings: ReadingPassage[]; story?:PictureStory; readingStory?:IllustratedReading; videos?:LessonVideo[]; sentencePractice?:import('../lib/sentence-practice').SentencePractice[]; defaultAge?:string; defaultActivities?:ActivityId[]; allowedActivities?:ActivityId[]; exerciseSettings?:{spellingMode:'standard'|'progressive'} };
 const actionWords: Word[] = [
  ['climb','爬','🧗'],['swim','游泳','🏊'],['walk','走','🚶'],['jump','跳','🤸'],['run','跑','🏃'],
 ].map(([en,zh,icon])=>({id:'pu-starter-u7-'+en,en,zh,icon,picture:'lessons/pu-starter-u7-lesson1/'+en+'.webp',category:'Free time',sentence:'I can '+en+'.'}));

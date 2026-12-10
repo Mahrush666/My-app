@@ -31,3 +31,10 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm run build:pages
+      - name: Package isolated test build
+        run: tar -czf wordquest-import-preview.tar.gz -C dist-pages .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wordquest-import-preview
+          path: wordquest-import-preview.tar.gz
+          retention-days: 7

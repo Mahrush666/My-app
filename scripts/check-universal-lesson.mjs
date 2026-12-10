@@ -30,3 +30,11 @@ test('reject invalid content',()=>{
   {words:sample.words.slice(0,2)}
  ])assert.equal(validateLessonImport({...sample,...change}).ok,false,JSON.stringify(change));
 });
+
+test('adapter preserves spelling configuration',()=>{
+ for(const spellingMode of ['standard','progressive']){
+  const result=validateLessonImport({...sample,exerciseSettings:{spellingMode}});
+  assert.equal(result.ok,true);
+  assert.equal(toExistingLesson(result.lesson).exerciseSettings.spellingMode,spellingMode);
+ }
+});

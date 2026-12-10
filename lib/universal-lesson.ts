@@ -67,5 +67,5 @@ export function toExistingLesson(l:UniversalLesson):Lesson{
  return {id:l.id,book:l.book,title:l.title,unit:l.unit,lessonTitle:l.lessonTitle,
  defaultAge:l.defaultAge,words:l.words.map(w=>({...w,id:prefix(w.id)})),readings:[],
  sentencePractice:l.sentencePractice.length?l.sentencePractice.map(s=>({...s,id:prefix(s.id)})):undefined,
- videos:l.videos,defaultActivities:l.defaultActivities,allowedActivities:l.defaultActivities};
+ exerciseSettings:l.exerciseSettings,videos:l.videos,defaultActivities:l.defaultActivities,allowedActivities:l.defaultActivities};
 }

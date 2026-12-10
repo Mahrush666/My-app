@@ -1,3 +1,4 @@
+import {powerUp1Unit8LiteraturePractice} from './pu1-u8-literature-practice';
 import {bobBooksSet1Dot} from './bob-books-set1-dot';
 import {act3Unit8Story} from './act3-u8-story';
 import {act3Unit8Lesson21} from './act3-u8-ordering';
@@ -117,6 +118,7 @@ export const lessons: Lesson[] = ([
  powerUp1Unit8ReadingPart1,
  powerUp1ExtraCOrK,powerUp1ExtraKOrCk,
  powerUp1Unit8Lesson5,
+ powerUp1Unit8LiteraturePractice,
  powerUp1Unit9Vocabulary,
  powerUp1Unit9Reading,
  powerUp1Unit9Story,

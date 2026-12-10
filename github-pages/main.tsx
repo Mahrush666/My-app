@@ -7,6 +7,7 @@ import { BookOpen } from 'lucide-react';
 import Teacher from './teacher';
 import {TeacherLanguageScope,TeacherLanguageSwitcher,UiText} from './teacher-language';
 import TeacherGate from './teacher-gate';
+import LessonImportPreview from './lesson-import-preview';
 import Classroom from './classroom';
 import ConnectionTest from './connection-test';
 import SupabaseTest from './supabase-test';
@@ -44,9 +45,10 @@ function App() {
  if(query.has('speech-trial'))return <Suspense fallback={<main className="app">Opening speaking trial…</main>}><LocalSpeechTrial/></Suspense>;
  if(query.has('supabase-test'))return <main className="app classroom"><SupabaseTest/></main>;
  if(query.has('connection-test'))return <main className="app classroom"><ConnectionTest/></main>;
+ if(!student&&!online&&params.get('view')==='lesson-import')return <main className="app"><a href="#view=materials">Back to teacher materials</a><TeacherGate><LessonImportPreview/></TeacherGate></main>;
  if(online)return <main className="app"><Classroom onExit={()=>{location.href=location.pathname}}/></main>;
  return <TeacherLanguageScope enabled={teacher&&!student}><main className="app learning-app"><header className="top"><a className="brand" href={student?location.pathname+location.search+location.hash:'./'}>✦ Word<span className="brand-accent">Quest</span></a>{teacher&&!student&&<TeacherLanguageSwitcher/>}{!student&&<button onClick={()=>{location.hash='view=teacher'}}><UiText text={teacher?'Student view 学生页面':'Teacher view 老师设置'}/></button>}</header>
- {teacher&&!student&&<p className="classroom-shortcut"><a className="text-link" href="#view=classroom">Classes, assignments & family accounts 班级与家庭账号 →</a></p>}
+ {teacher&&!student&&<p className="classroom-shortcut"><a className="text-link" href="#view=classroom">Classes, assignments & family accounts 班级与家庭账号 →</a> · <a href="#view=lesson-import">Import interactive lesson</a></p>}
  {!teacher&&!selected&&book&&<nav className="lesson-breadcrumbs" aria-label="Lesson location"><button onClick={allBooks}>Books 课本</button><span aria-hidden="true">›</span><button onClick={()=>openBook(book)}>{book}</button>{currentUnit&&<><span aria-hidden="true">›</span><button onClick={()=>setLessonId('')}>{currentUnit.title}</button></>}</nav>}
  {published.error&&<p className="notice" role="status">{published.error} <button onClick={published.retry}>Retry 重试</button></p>}
  {published.loading?<p>Loading the latest lesson… 正在加载最新课程…</p>:teacher&&!student?<TeacherGate><Teacher settings={latestSettings} onSave={save} onExit={()=>{setTeacher(false);history.replaceState(null,'',location.pathname)}}/></TeacherGate>:selected?<><div className="section-heading practice-heading"><div><p className="eyebrow">{selected.book}{selected.unit?' · '+(selected.unit.extra?selected.unit.title:'Unit '+selected.unit.number):''}</p><h2>{lessonLabel(selected)}</h2></div>{visibleLessons.length>1&&<button onClick={()=>setLessonId('')}>Choose lesson 选课程</button>}</div><Practice unitId={selected.id} sentencePractice={selected.sentencePractice} age={(student?latestShared[selected.id]:latestSettings[selected.id])?.age||selected.defaultAge} key={selected.id} vocabulary={selected.words} readings={selected.readings} readingStory={selected.readingStory} story={selected.story} videos={selected.videos} activities={configuredActivities(selected.id,latestShared,latestSettings,student,selected.defaultActivities)}/></>:<>

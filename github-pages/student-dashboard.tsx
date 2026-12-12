@@ -41,7 +41,12 @@ export default function StudentDashboard({assignments,homeworkProgress,lessonSet
  const readingHomework=assignments.filter(a=>!archived.some(x=>x.id===a.id)).filter(a=>{const lesson=lessons.find(l=>l.id===a.unit_id);return Boolean(lesson&&isReadingHomework(lesson,JSON.parse(a.activities||'[]'),lessonSettings?.[lesson.id]))}).sort((a,b)=>(b.updated_at||0)-(a.updated_at||0));
  const earned=allRewardBadges.filter(b=>rewards?.badges.includes(b.id));
  let activities:ActivityId[]=selected?enabledActivities(lessonSettings?.[selected.id]?.activities||selected.defaultActivities||['word-choice']).filter(a=>supportsActivity(a,selected)):[];
- if(screen==='review'&&selected)activities=[selected.defaultAge?.startsWith('3')?'picture-listen':'word-choice'];
+ if(screen==='review'&&selected){
+  const visual=selected.words.every(w=>Boolean(w.picture||w.icon||w.pictureListening?.image));
+  const preferred:ActivityId=visual?(selected.defaultAge?.startsWith('3')?'picture-listen':'word-choice'):'sound-word';
+  const reviewActivity=([preferred,'sound-word','word-sound','word-choice','picture-listen'] as ActivityId[]).find(a=>supportsActivity(a,selected));
+  activities=reviewActivity?[reviewActivity]:activities;
+ }
  return <div className="student-dashboard">
  <div className="student-brand"><span>✦ Word<span>Quest</span></span><span className="student-avatar" aria-label={name}>{name.slice(0,1).toUpperCase()}</span></div>
  <header className={screen==='home'?'student-dash-heading student-welcome':'student-dash-heading'}>{screen==='home'&&<img className="student-welcome-archer" src={publicAsset('mascots/archer-welcome.webp')} width={128} height={128} alt="" aria-hidden="true" decoding="async"/>}<div className="student-welcome-copy"><h1>{screen==='home'?`Hi, ${name}!`:screen==='rewards'?'My rewards 我的奖励':screen==='class'?'My class 我的班级':'Let’s practise 一起练习'}</h1>{screen==='home'&&<p>Ready for a little adventure? 今天一起学习吧！</p>}</div>{screen!=='home'&&<button disabled={busy} onClick={()=>void back()}>← Dashboard 主页</button>}</header>

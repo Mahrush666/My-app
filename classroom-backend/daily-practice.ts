@@ -9,7 +9,7 @@ import {publishedSettings} from './lesson-settings';
 import {yesNoQuestion} from '../lib/action-questions';
 import {wordAudioChoices} from '../lib/word-audio-choices';
 import {shuffle} from '../lib/random';
-import {dailyDay,dailyWord,type DailyTask} from '../lib/daily-practice';
+import {dailyDay,dailyWord,dailyTaskPresentation,type DailyTask} from '../lib/daily-practice';
 import {isSentenceLesson} from '../lib/sentence-lesson';
 import {studentHomeworkProgress,homeworkItems} from '../lib/student-homework-progress';
 import {homeworkRewardStatement} from './rewards';
@@ -97,7 +97,7 @@ export async function dailyPractice(db:D1Database,child:Child,now:number){
  const others=shuffle(choicePool).slice(0,3),options=(activity==='word-sound'||activity==='sound-word'?wordAudioChoices(w,words):shuffle([w,...others])).map(dailyWord);if(options.length<4)continue;
  let kind:DailyTask['kind']='written',listen:string|undefined,prompt=w.zh||'Choose the correct answer.',image=w.picture;
  if(activity==='sentence-build'){kind='sentence';listen=w.en;prompt='Build the sentence.'}
- else if(activity==='sound-picture'||activity==='dungeon'&&options.every(o=>o.image)||activity==='reactor'&&(young||lesson.id.startsWith('play2-u4-lesson3'))){kind='pictures';listen=w.en;image=undefined;prompt='Listen and choose a picture.';if(options.some(o=>!o.image))continue}
+ else if(activity==='sound-picture'||activity==='dungeon'&&options.every(o=>o.image)||activity==='reactor'&&(young||lesson.id.startsWith('play2-u4-lesson3'))){kind='pictures';listen=w.en;image=undefined;prompt='Listen and choose a picture.'}
  else if(activity==='picture-listen'||activity==='word-sound'){kind='audio-options';prompt=activity==='word-sound'?w.en:'Choose the sound.'}
  else if(activity==='sound-word'||activity==='dungeon'){listen=w.en;image=undefined;prompt='Listen and choose.'}
  const expected=activity==='picture-listen'&&w.pictureListening?w.pictureListening.answer:w.en;
@@ -125,20 +125,20 @@ export async function dailyPractice(db:D1Database,child:Child,now:number){
  }
  const remaining=shuffle(pools.flat()).sort((a,b)=>score(b)-score(a));for(const t of remaining){if(selected.length>=12)break;if(selected.some(s=>s.id===t.id))continue;selected.push(t);if(selected.length===12)break}
  const originals=selected.slice();while(selected.length<12)selected.push({...originals[selected.length%originals.length],id:originals[selected.length%originals.length].id+':repeat'+selected.length});
- const tasks=shuffle(selected.slice(0,12));const id=crypto.randomUUID();await db.prepare('INSERT OR IGNORE INTO daily_runs VALUES(?,?,?,?,?,?,0)').bind(id,child.id,child.group_id,day,JSON.stringify(tasks),now).run();
+ const tasks=shuffle(selected.slice(0,12)).map(task=>dailyTaskPresentation(task));const id=crypto.randomUUID();await db.prepare('INSERT OR IGNORE INTO daily_runs VALUES(?,?,?,?,?,?,0)').bind(id,child.id,child.group_id,day,JSON.stringify(tasks),now).run();
  run=await findRun();
  }
  const answers=await db.prepare('SELECT DISTINCT task_id FROM daily_answers WHERE run_id=? AND correct=1').bind(run!.id).all<{task_id:string}>();return {enabled:true,day,id:run!.id,tasks:(JSON.parse(run!.tasks) as DailyTask[]).map(task=>{
   const story=lessons.find(l=>l.id===task.unitId)?.readingStory,recordings=story?.recordings;
-  if(!recordings)return task;
+  if(!recordings)return dailyTaskPresentation(task);
   const current=task.activity==='story-quiz'?story.questions.find(q=>q.id===task.wordId&&!q.mission&&!q.readingNote):undefined;
   // Refresh presentation only when the saved answers still match the current question.
   const question=current&&current.options[current.answer]===task.expected&&task.options?.every(o=>current.options.includes(o.text))?current:undefined;
   const listen=question?.listenOnly?question.text:task.listen;
-  return {...task,listen,
+  return dailyTaskPresentation({...task,listen,
    image:question?(question.listenOnly?question.picture:question.picture||story.scenes.find(s=>s.id===question.scene)?.image):task.image,
    recording:recordings[listen||question?.text||'']||task.recording,
-   options:task.options?.map(option=>({...option,image:question?.optionImages?.[question.options.indexOf(option.text)]||option.image,recording:recordings[option.text]||option.recording}))};
+   options:task.options?.map(option=>({...option,image:question?.optionImages?.[question.options.indexOf(option.text)]||option.image,recording:recordings[option.text]||option.recording}))});
  }),done:answers.results.map(a=>a.task_id),finished:Number(run!.finished_at)>0};
 }
 export async function answerDaily(db:D1Database,child:Child,now:number,data:{runId?:unknown;taskId?:unknown;answer?:unknown;eventId?:unknown}){

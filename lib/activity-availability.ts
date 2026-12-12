@@ -18,6 +18,7 @@ export function supportsActivity(activity:ActivityId,lesson:Pick<Lesson,'words'|
  if(activity==='video')return Boolean(lesson.videos?.length);
  if(activity==='story')return Boolean(lesson.story);
  if(activity==='reading')return Boolean(lesson.readingStory?.scenes.length)||lesson.readings.length>0;
+ if(activity==='picture-listen'||activity==='picture-speak')return lesson.words.length>0&&lesson.words.every(w=>Boolean(w.picture||w.icon||(activity==='picture-listen'&&w.pictureListening?.image)));
  if(activity==='look-listen')return lesson.words.length>0&&lesson.words.every(w=>w.picture);
  if(activity==='sound-picture')return lesson.words.length>=4&&lesson.words.every(w=>w.picture);
  if(activity==='yes-no')return lesson.words.length>=2&&lesson.words.every(w=>w.picture)&&lesson.words.some(w=>w.action);

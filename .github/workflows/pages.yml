@@ -21,6 +21,8 @@ jobs:
       - run: npm ci --prefix speech-runtime --ignore-scripts
       - run: node scripts/prepare-local-speech.mjs
       - run: npm run build:pages
+      - run: node --experimental-strip-types --test scripts/exercise-image-recovery.test.mjs
+      - run: node --experimental-strip-types scripts/check-exercise-images.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-pages

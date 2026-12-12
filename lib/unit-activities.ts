@@ -28,7 +28,7 @@ export type ActivityId = typeof definedActivityOptions[number][0];
 // Keep the speaking format in source for later, but exclude it from this release.
 export const activityOptions = definedActivityOptions.filter(a=>a[0]!=='picture-speak');
 export function enabledActivities(activities: ActivityId[]): ActivityId[] {return [...new Set(activities.filter(a=>a!=='picture-speak'))];}
-export type UnitSettings = { activities: ActivityId[]; age: string };
+export type UnitSettings = { activities: ActivityId[]; age: string; tags?: import('./lesson-tags').LessonTag[] };
 export type Settings = Record<string,UnitSettings>;
 export const allActivities: ActivityId[] = activityOptions.map(a=>a[0]);
 export const readerActivities: ActivityId[] = ['cards','word-choice','lesson','reading','reactor','match','spell','ward','sprint'];
@@ -41,7 +41,7 @@ export function validateSettings(input: unknown, ids: string[]): Settings {
  const activities=enabledActivities(value.activities);
  // Old speaking-only links become listening practice instead of an empty lesson.
  if(!activities.length&&value.activities.includes('picture-speak'))activities.push('picture-listen');
- output[id]={activities:beehiveActivities(id,activities,beehiveContextDefaults[beehiveLessonNumber(id)]||activities),age:typeof value.age==='string'?value.age.slice(0,40):''};
+ output[id]={activities:beehiveActivities(id,activities,beehiveContextDefaults[beehiveLessonNumber(id)]||activities),age:typeof value.age==='string'?value.age.slice(0,40):'',...(Array.isArray(value.tags)?{tags:[...new Set(value.tags.filter((t):t is import('./lesson-tags').LessonTag=>['vocab','grammar','reading'].includes(t)))]}:{})};
  }
  }return output;
 }

@@ -1,3 +1,4 @@
+import {vocabularyWords,dailyVocabularyActivities} from '../lib/lesson-tags';
 import {isCvcLesson} from '../lib/cvc-practice';
 import {countsForHomework} from '../lib/teacher-homework';
 import {archivedAssignments} from './assignment-overview';
@@ -23,13 +24,15 @@ export function dailyPracticeSetting(db:D1Database,groupId:string,enabled:boolea
 }
 export async function dailyPractice(db:D1Database,child:Child,now:number){
  const day=dailyDay(now);
+ const vocabularySettings=await publishedSettings(db,lessons);
+ const eligibleTask=(task:DailyTask)=>{const lesson=lessons.find(l=>l.id===task.unitId);return Boolean(lesson&&dailyVocabularyActivities.includes(task.activity)&&vocabularyWords(lesson,vocabularySettings[lesson.id]).some(w=>w.id===task.wordId))};
  const findRun=()=>db.prepare('SELECT * FROM daily_runs WHERE child_id=? AND group_id=? AND day=?').bind(child.id,child.group_id,day).first<SavedRun>();
  const [enabled,archived,savedRun]=await Promise.all([dailyEnabled(db,child.group_id),archivedAssignments(db),findRun()]);
  if(!enabled)return {enabled:false,day};
  let run=savedRun;
  if(run){
  const current=await db.prepare('SELECT id,updated_at FROM assignments WHERE group_id=?').bind(child.group_id).all<{id:string;updated_at:number}>();
- const stale=(JSON.parse(run.tasks) as DailyTask[]).some(t=>{const a=current.results.find(a=>a.id===t.assignmentId&&!archived.has(a.id));return !a||(t.assignmentVersion!==undefined?Number(t.assignmentVersion)!==Number(a.updated_at):Number(run!.created_at)<Number(a.updated_at))});
+ const stale=(JSON.parse(run.tasks) as DailyTask[]).some(t=>{const a=current.results.find(a=>a.id===t.assignmentId&&!archived.has(a.id));return !eligibleTask(t)||!a||(t.assignmentVersion!==undefined?Number(t.assignmentVersion)!==Number(a.updated_at):Number(run!.created_at)<Number(a.updated_at))});
  if(stale){await db.batch([db.prepare('DELETE FROM daily_answers WHERE run_id=?').bind(run.id),db.prepare('DELETE FROM daily_runs WHERE id=?').bind(run.id)]);run=null;}
  }
  if(!run){
@@ -45,11 +48,12 @@ export async function dailyPractice(db:D1Database,child:Child,now:number){
  for(const row of past.results){const task=(JSON.parse(row.tasks) as DailyTask[]).find(t=>t.id===row.task_id);if(task)missed.results.push({word_id:task.wordId})}
  const pools:DailyTask[][]=[],seen=new Set<string>();
  for(const a of assignments.results){if(archived.has(a.id)||seen.has(a.unit_id))continue;seen.add(a.unit_id);const lesson=lessons.find(l=>l.id===a.unit_id);if(!lesson)continue;
- const ids=JSON.parse(a.word_ids) as string[],activities=JSON.parse(a.activities) as string[],words=lesson.words.filter(w=>ids.includes(w.id!)),pool:DailyTask[]=[];
+ const ids=JSON.parse(a.word_ids) as string[],activities=JSON.parse(a.activities) as string[],words=vocabularyWords(lesson,settings[lesson.id]).filter(w=>ids.includes(w.id!)),pool:DailyTask[]=[];
  const young=preReaderAge(settings[lesson.id]?.age||lesson.defaultAge);
  const answered=new Set(saved.results.filter(t=>t.assignment_id===a.id&&Number(t.correct)===1&&Number(t.created_at)>=Number(a.updated_at)).map(t=>(t.activity.startsWith('reactor:')?'reactor':t.activity)+':'+t.word_id));
  const complete=new Set(completions.results.filter(c=>c.assignment_id===a.id).map(c=>c.activity));
  for(const activity of activities){
+ if(!dailyVocabularyActivities.includes(activity))continue;
  if(activity==='spell'){
   for(const word of words){
    const parts=lesson.id.startsWith('play1-')&&word.spellingParts?[...word.spellingParts]:undefined;

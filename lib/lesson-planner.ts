@@ -40,6 +40,11 @@ export function plannerUnits(book:string,lessons:Lesson[],records:PlannerRecord[
 export function plannerCurriculum(book:string,unit:number,groupId:string,lessons:Lesson[],records:PlannerRecord[]):CurriculumLesson[]{
  const base:CurriculumLesson[]=lessons.filter(l=>l.book===book&&(l.unit?.number||0)===unit).map(l=>({id:l.id,book,unit,title:l.lessonTitle||l.title}));
  for(const l of officialPlannerLessons)if(l.book===book&&l.unit===unit&&!base.some(b=>b.id===l.id))base.push(l);
+ // This unit already has student lessons 2 and 3 before the planning-only entries.
+ if(book==='ACT2'&&unit===8){
+  const first=base.findIndex(l=>l.id==='extra-official-act2-u8-lesson1');
+  if(first>0)base.unshift(...base.splice(first,1));
+ }
  const custom=records.filter((r):r is PlannerLesson=>r.kind==='lesson'&&r.book===book&&r.unit===unit&&(!r.groupId||r.groupId===groupId)&&!base.some(l=>l.id===r.id)).sort((a,b)=>a.updatedAt-b.updatedAt||a.id.localeCompare(b.id));
  const result:CurriculumLesson[]=[],seen=new Set<string>();
  function append(after:string){for(const l of custom)if(l.afterId===after&&!seen.has(l.id)){seen.add(l.id);result.push({...l,custom:true});append(l.id)}}

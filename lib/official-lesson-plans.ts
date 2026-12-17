@@ -1,3 +1,7 @@
+import {officialAct2Unit2Plans} from './official-act2-unit2-plans';
+import {officialAct2Unit4Plans} from './official-act2-unit4-plans';
+import {officialAct2Unit8Plans} from './official-act2-unit8-plans';
+import {officialAct3Unit2Plans} from './official-act3-unit2-plans';
 import {officialAct2Unit3Plans} from './official-act2-unit3-plans';
 import {officialAct2Unit7Plans} from './official-act2-unit7-plans';
 import {officialAct3Unit4Plans} from './official-act3-unit4-plans';
@@ -21,6 +25,10 @@ function plan(id:string,lessonId:string,title:string,pages:string,objectives:str
  blocks:stages.map(([stage,minutes,kind,instructions],i)=>({id:'official-pu1-u8-'+id+'-'+i,stage,minutes,kind,instructions,title:'',resourceId:'',comments:'',url:''}))};
 }
 export const officialLessonPlans:OfficialPlannerPlan[]=[
+ ...officialAct2Unit2Plans,
+ ...officialAct2Unit4Plans,
+ ...officialAct2Unit8Plans,
+ ...officialAct3Unit2Plans,
  ...officialAct2Unit3Plans,
  ...officialAct2Unit7Plans,
  ...officialAct3Unit4Plans,

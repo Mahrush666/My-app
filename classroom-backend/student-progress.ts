@@ -1,8 +1,8 @@
 import type {D1Database} from '@cloudflare/workers-types';
-import {lessons} from '../github-pages/lessons';
+import {lessons as builtins} from '../github-pages/lessons';
 import {studentHomeworkProgress} from '../lib/student-homework-progress';
 import {chinaWeek} from '../lib/student-dashboard';
-export async function readStudentProgress(db:D1Database,childId:string,assignments:any[],completed:any[]){
+export async function readStudentProgress(db:D1Database,childId:string,assignments:any[],completed:any[],lessons=builtins){
  if(!assignments.length)return {};
  // Keep below D1's bound parameter limit as the archive grows.
  const attempts=[];

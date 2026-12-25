@@ -32,7 +32,8 @@ import {checkStoryAnswer} from '../lib/illustrated-reading';
 import {requiresAnswers,homeworkFinished} from '../lib/homework-completion';
 import {supportsActivity} from '../lib/activity-availability';
 import type {D1Database} from '@cloudflare/workers-types';
-import {lessons} from '../github-pages/lessons';
+import {lessons as builtins,type Lesson} from '../github-pages/lessons';
+import {generate,type Template} from '../lib/homework-template';
 import {activityOptions,validateSettings,type ActivityId} from '../lib/unit-activities';
 export type Env={DB:D1Database;ALLOWED_ORIGINS:string;TEACHER_PASSWORD?:string;TEACHER_PASSWORD_HASH?:string;saveQR?:(png:Uint8Array,filename:string)=>Promise<{url:string;expiresAt:number}>;reviewStorage?:{save:(id:string,clip:Uint8Array,type:string)=>Promise<string>;url:(path:string)=>Promise<string>;remove:(path:string)=>Promise<void>}};
 const ROSTER_ID='teacher-managed-roster';
@@ -46,7 +47,7 @@ async function equal(a:string,b:string){const key=await crypto.subtle.importKey(
 class Failure extends Error{constructor(message:string,public status=400){super(message)}}
 const requireValue=(value:unknown,message:string)=>{if(!value)throw new Failure(message)};
 function text(value:unknown,max:number){return typeof value==='string'?value.trim().slice(0,max):''}
-function available(unit:typeof lessons[number]){return activityOptions.map(a=>a[0]).filter(a=>supportsActivity(a,unit))}
+function available(unit:typeof builtins[number]){return activityOptions.map(a=>a[0]).filter(a=>supportsActivity(a,unit))}
 export async function handle(request:Request,env:Env){
  const origin=request.headers.get('Origin');const allowed=(env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim());
  const headers:Record<string,string>={'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'};
@@ -61,14 +62,18 @@ export async function handle(request:Request,env:Env){
  let data:Record<string,unknown>={};
  if(request.method==='POST'){
  if(!origin)throw new Failure('Open this through the classroom app.',403);
- const body=await request.text();if(body.length>(path==='/voice-review'?1450000:path==='/lesson-planner'?120000:path==='/rewards-backup'?2000000:path==='/qr-download'?400000:30000))throw new Failure('This request is too large.',413);
+ const body=await request.text();if(body.length>(path==='/homework-template'?1000000:path==='/voice-review'?1450000:path==='/lesson-planner'?120000:path==='/rewards-backup'?2000000:path==='/qr-download'?400000:30000))throw new Failure('This request is too large.',413);
  try{data=JSON.parse(body)}catch{throw new Failure('Invalid request.')}
  if(!data||typeof data!=='object'||Array.isArray(data))throw new Failure('Invalid request.');
  }
  const now=Date.now();
+
+ const useCatalog=['/homework-template','/teacher','/lesson-settings','/assignments','/homework','/practice-progress','/progress','/assignment-overview','/weekly-homework-report','/daily-practice','/daily-practice-answer','/homework-report'].includes(path);
+ const customLessons:Lesson[]=useCatalog?(await env.DB.prepare("SELECT value FROM config WHERE key LIKE 'hwlesson:%'").all<{value:string}>()).results.map(r=>JSON.parse(r.value)):[];
+ const lessons=builtins.concat(customLessons);
  if(path==='/lesson-settings'&&request.method==='GET'){
  await updateBeehiveAssignments(env.DB);
- return respond({settings:await publishedSettings(env.DB,lessons)});
+ return respond({...(customLessons.length?{customLessons}:{}),settings:await publishedSettings(env.DB,lessons)});
  }
 
  if(['/register','/login','/teacher-login'].includes(path)&&request.method==='POST'){
@@ -293,6 +298,20 @@ export async function handle(request:Request,env:Env){
  if(path==='/reward-undo'&&request.method==='POST'){
  teacher();const childId=text(data.childId,80),id=text(data.id,80);const entry=await env.DB.prepare('SELECT kind FROM reward_events WHERE id=? AND child_id=?').bind(id,childId).first<{kind:string}>();requireValue(entry&&['manual','badge','diamond'].includes(entry.kind),'Only teacher awards can be undone.');await env.DB.prepare('UPDATE reward_events SET revoked=1 WHERE id=? AND child_id=?').bind(id,childId).run();return respond(await readRewards(env.DB,childId,now));
  }
+
+ if(path==='/homework-template'&&request.method==='POST'){
+  teacher();
+  if(!access?.owner)throw new Failure('Only the owner can publish homework templates.',403);
+  const draft=data.template as Template;
+  let lesson:Lesson;
+  try{lesson=generate(draft,lessons,'hw-'+crypto.randomUUID())}
+  catch(e){throw new Failure((e as Error).message)}
+  requireValue(lesson.defaultActivities?.length,'Choose at least one exercise.');
+  const key='hwlesson:'+JSON.stringify([lesson.book.toLowerCase(),draft.unit,draft.number,draft.title.trim().toLowerCase()]);
+  const result=await env.DB.prepare('INSERT INTO config(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING').bind(key,JSON.stringify(lesson)).run();
+  requireValue(result.meta.changes,'This lesson already exists. Change the title for a new version.');
+  return respond({customLessons:[lesson],id:lesson.id});
+ }
  if(path==='/lesson-settings'&&request.method==='POST'){
  teacher();const settings=validateSettings(data.settings,lessons.map(l=>l.id));
  requireValue(Object.keys(settings).length>0,'Choose valid lesson settings.');
@@ -306,12 +325,12 @@ export async function handle(request:Request,env:Env){
  await env.DB.batch(changes);
  return respond({settings,saved:true,updatedAssignments});
  }
- if(path==='/assignment-overview'&&request.method==='GET'){teacher();const group=text(new URL(request.url).searchParams.get('group'),80);requireValue(await env.DB.prepare('SELECT id FROM groups WHERE id=?').bind(group).first(),'Choose a class.');return respond(await assignmentOverview(env.DB,group));}
+ if(path==='/assignment-overview'&&request.method==='GET'){teacher();const group=text(new URL(request.url).searchParams.get('group'),80);requireValue(await env.DB.prepare('SELECT id FROM groups WHERE id=?').bind(group).first(),'Choose a class.');return respond(await assignmentOverview(env.DB,group,lessons));}
  if(path==='/archive-assignment'&&request.method==='POST'){teacher();const id=text(data.id,80);requireValue(await env.DB.prepare('SELECT id FROM assignments WHERE id=?').bind(id).first(),'Assignment not found.');requireValue(typeof data.archived==='boolean','Choose archive or restore.');await env.DB.prepare('INSERT INTO config(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind('assignment_archived:'+id,data.archived?'1':'0').run();if(data.archived)await retireAssignmentRuns(env.DB,id);return respond({saved:true});}
  if(path==='/class-practice'&&request.method==='GET'){teacher();const group=text(new URL(request.url).searchParams.get('group'),80);requireValue(await env.DB.prepare('SELECT id FROM groups WHERE id=?').bind(group).first(),'Choose a class.');return respond(await classPractice(env.DB,group,now));}
- if(path==='/weekly-homework-report'&&request.method==='GET'){teacher();const url=new URL(request.url),group=text(url.searchParams.get('group'),80),week=text(url.searchParams.get('week'),10);requireValue(/^\d{4}-\d{2}-\d{2}$/.test(week)&&Number.isFinite(Date.parse(week+'T00:00:00+08:00')),'Choose a valid week.');requireValue(await env.DB.prepare('SELECT id FROM groups WHERE id=?').bind(group).first(),'Choose a class.');return respond(await weeklyHomeworkReport(env.DB,group,week));}
+ if(path==='/weekly-homework-report'&&request.method==='GET'){teacher();const url=new URL(request.url),group=text(url.searchParams.get('group'),80),week=text(url.searchParams.get('week'),10);requireValue(/^\d{4}-\d{2}-\d{2}$/.test(week)&&Number.isFinite(Date.parse(week+'T00:00:00+08:00')),'Choose a valid week.');requireValue(await env.DB.prepare('SELECT id FROM groups WHERE id=?').bind(group).first(),'Choose a class.');return respond(await weeklyHomeworkReport(env.DB,group,week,lessons));}
  if(path==='/daily-practice-report'&&request.method==='GET'){teacher();const group=text(new URL(request.url).searchParams.get('group'),80);requireValue(await env.DB.prepare('SELECT id FROM groups WHERE id=?').bind(group).first(),'Choose a class.');return respond(await dailyReport(env.DB,group,now));}
- if((path==='/daily-practice'||path==='/daily-practice-answer')&&request.method==='POST'){const child=await childAccess(data.childId);requireValue(child.approved,'Profile is not approved.');try{return respond(path==='/daily-practice'?await dailyPractice(env.DB,child,now):await answerDaily(env.DB,child,now,data))}catch(e){if(e instanceof Failure)throw e;throw new Failure((e as Error).message,400)}}
+ if((path==='/daily-practice'||path==='/daily-practice-answer')&&request.method==='POST'){const child=await childAccess(data.childId);requireValue(child.approved,'Profile is not approved.');try{return respond(path==='/daily-practice'?await dailyPractice(env.DB,child,now,lessons):await answerDaily(env.DB,child,now,data,lessons))}catch(e){if(e instanceof Failure)throw e;throw new Failure((e as Error).message,400)}}
  if(path==='/homework-report'&&request.method==='GET'){
  teacher();const url=new URL(request.url),childId=text(url.searchParams.get('child'),80),assignmentId=text(url.searchParams.get('assignment'),80);
  const child=await env.DB.prepare('SELECT id,name,group_id FROM children WHERE id=?').bind(childId).first<{id:string;name:string;group_id:string}>();
@@ -329,7 +348,7 @@ export async function handle(request:Request,env:Env){
  env.DB.prepare(`SELECT c.id AS child_id,a.id AS assignment_id,a.title,a.activities,a.group_id AS assignment_group_id,(SELECT COUNT(*) FROM attempts t WHERE t.child_id=c.id AND t.assignment_id=a.id) AS attempts,(SELECT COUNT(*) FROM attempts t WHERE t.child_id=c.id AND t.assignment_id=a.id AND t.correct=1) AS correct,(SELECT MAX(created_at) FROM attempts t WHERE t.child_id=c.id AND t.assignment_id=a.id) AS last_seen,(SELECT json_group_array(activity) FROM completions x WHERE x.child_id=c.id AND x.assignment_id=a.id) AS completed FROM children c JOIN assignments a ON ${homeworkBelongsToStudent} WHERE c.approved=1`).all()]);
  const selectedCampus=new URL(request.url).searchParams.get('campus');const campuses=access!.owner?(await env.DB.prepare('SELECT id,name FROM campuses ORDER BY name').all()).results:(await env.DB.prepare('SELECT id,name FROM campuses WHERE id=?').bind(access!.campusId!).all()).results;const visibleGroups=groups.results.filter((g:any)=>access!.owner?(!selectedCampus||selectedCampus==='all'||g.campus_id===selectedCampus):access!.groups.includes(g.id));const ids=visibleGroups.map((g:any)=>g.id);const visibleChildren=children.results.filter(c=>ids.includes(c.group_id));const homeworkChildIds=new Set(visibleChildren.filter(countsForHomework).map(c=>c.id));const archived=await archivedAssignments(env.DB);const visibleAssignments=assignments.results.filter((a:any)=>ids.includes(a.group_id)).map((a:any)=>({...a,archived:archived.has(a.id)}));
  const homeworkStatus=studentHomeworkStatus(visibleChildren,assignments.results.map((a:any)=>({...a,archived:archived.has(a.id)})),reports.results as {child_id:string;assignment_id:string;completed:string}[]);
- return respond({homeworkStatus,dailyGroups:(await env.DB.prepare('SELECT group_id FROM daily_practice_groups WHERE enabled=1').all<{group_id:string}>()).results.filter(r=>ids.includes(r.group_id)).map(r=>r.group_id),access,campuses,...(access!.owner?{allGroups:groups.results}:{}),groups:visibleGroups,children:visibleChildren,assignments:visibleAssignments,reports:reports.results.filter((r:any)=>homeworkChildIds.has(r.child_id))});
+ return respond({customLessons,homeworkStatus,dailyGroups:(await env.DB.prepare('SELECT group_id FROM daily_practice_groups WHERE enabled=1').all<{group_id:string}>()).results.filter(r=>ids.includes(r.group_id)).map(r=>r.group_id),access,campuses,...(access!.owner?{allGroups:groups.results}:{}),groups:visibleGroups,children:visibleChildren,assignments:visibleAssignments,reports:reports.results.filter((r:any)=>homeworkChildIds.has(r.child_id))});
  }
  if(path==='/groups'&&request.method==='POST'){
  teacher();const name=text(data.name,80);requireValue(name,'Enter a class name.');const campusId=access!.owner?(text(data.campusId,80)||'main'):access!.campusId!;requireValue(await env.DB.prepare('SELECT id FROM campuses WHERE id=?').bind(campusId).first(),'Choose a campus.');const invite=random(),id=crypto.randomUUID();await env.DB.batch([env.DB.prepare('INSERT INTO groups VALUES(?,?,?,?)').bind(id,name,await hash(invite),now),env.DB.prepare('INSERT INTO group_campuses(group_id,campus_id) VALUES(?,?)').bind(id,campusId),...(!access!.owner?[env.DB.prepare("UPDATE staff_accounts SET groups_json=substr(groups_json,1,length(groups_json)-1) || CASE WHEN length(groups_json)>2 THEN ',' ELSE '' END || ? || ']' WHERE id=?").bind(JSON.stringify(id),session.account_id)]:[])]);return respond({id,invite});
@@ -403,14 +422,14 @@ export async function handle(request:Request,env:Env){
  requireValue(activities.length&&activities.every(a=>available(unit).includes(a as Exclude<ActivityId,'picture-speak'>)),'Choose supported activities.');
  const wordIds=Array.isArray(data.wordIds)?[...new Set(data.wordIds)]:unit.words.map(w=>w.id);
  requireValue(wordIds.every(id=>unit.words.some(w=>w.id===id)),'Choose words from this lesson.');
- if(activities.some(a=>!['video','story','reading','story-quiz','story-order','sentence-speak'].includes(String(a))))requireValue(wordIds.length>=4,'Choose at least four words for vocabulary activities.');
+ if(activities.some(a=>!['video','story','reading','story-quiz','story-order','sentence-speak','sentence-build'].includes(String(a))))requireValue(wordIds.length>=4,'Choose at least four words for vocabulary activities.');
  if(activities.includes('sentence-speak'))requireValue(Boolean(unit.sentencePractice?.length)||unit.words.some(w=>wordIds.includes(w.id)&&w.sentence.trim().split(/\s+/).length>1),'Choose at least one sentence.');
  const due=text(data.dueDate,10);requireValue(!due||/^\d{4}-\d{2}-\d{2}$/.test(due),'Choose a valid due date.');
  const id=text(data.id,80)||crypto.randomUUID();const previous=data.id?await env.DB.prepare('SELECT * FROM assignments WHERE id=? AND group_id=?').bind(id,groupId).first<import('../lib/teacher-homework').TeacherAssignment>():null;if(data.id)requireValue(previous,'Assignment not found.');
  const preserve=Boolean(data.preserveProgress===true&&previous?.unit_id===unit.id);
  const version=preserve?Number(previous!.updated_at):Math.max(now,Number((await env.DB.prepare('SELECT MAX(created_at) AS latest FROM attempts WHERE assignment_id=?').bind(id).first<{latest:number|null}>())?.latest||0)+1);
  const next={id,group_id:groupId,unit_id:unit.id,title:text(data.title,120)||unit.title,activities:JSON.stringify(activities),word_ids:JSON.stringify(wordIds),due_date:due,updated_at:version};
- const checklist=preserve?await preservedChecklist(env.DB,previous!,next,now):[env.DB.prepare('DELETE FROM completions WHERE assignment_id=?').bind(id)];
+ const checklist=preserve?await preservedChecklist(env.DB,previous!,next,now,lessons):[env.DB.prepare('DELETE FROM completions WHERE assignment_id=?').bind(id)];
  await env.DB.batch([...checklist,...(typeof data.dailyPractice==='boolean'?[dailyPracticeSetting(env.DB,groupId,data.dailyPractice)]:[]),env.DB.prepare('INSERT INTO assignments VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET unit_id=excluded.unit_id,title=excluded.title,activities=excluded.activities,word_ids=excluded.word_ids,due_date=excluded.due_date,updated_at=excluded.updated_at').bind(id,groupId,unit.id,next.title,next.activities,next.word_ids,due,version)]);if(previous&&(previous.unit_id!==unit.id||previous.activities!==next.activities||previous.word_ids!==next.word_ids))await retireAssignmentRuns(env.DB,id);return respond({id});
  }
  if(path==='/delete-assignment'&&request.method==='POST'){teacher();const id=text(data.id,80);requireValue(!await hasTransferredHomework(env.DB,'a.id=?',id),'A transferred student still has this homework. Archive it to keep their record.');await env.DB.batch([env.DB.prepare('DELETE FROM completions WHERE assignment_id=?').bind(id),env.DB.prepare('DELETE FROM attempts WHERE assignment_id=?').bind(id),env.DB.prepare('DELETE FROM assignments WHERE id=?').bind(id)]);return respond({saved:true})}
@@ -428,17 +447,17 @@ export async function handle(request:Request,env:Env){
  if(path==='/reactor-leaderboard'&&request.method==='POST'){const child=await childAccess(data.childId);requireValue(child.approved,'Your teacher needs to approve this profile.');return respond(await reactorLeaderboard(env.DB,child,now));}
  if(path==='/homework'&&request.method==='GET'){
  const child=await childAccess(new URL(request.url).searchParams.get('child'));if(!child.approved)return respond({assignments:[],archivedAssignments:[],progress:{},completed:[],pending:true});
- const [assignments,reviews,completed]=await Promise.all([env.DB.prepare(`SELECT a.*,EXISTS(SELECT 1 FROM config f WHERE f.key=('assignment_archived:' || a.id) AND f.value='1') AS archived FROM assignments a JOIN children c ON ${homeworkBelongsToStudent} WHERE c.id=? ORDER BY CASE WHEN a.group_id=c.group_id THEN 0 ELSE 1 END,a.due_date,a.updated_at`).bind(child.id).all<{id:string;title:string;activities:string;updated_at:number;archived:number}>(),env.DB.prepare('SELECT word_id,step,due FROM reviews WHERE child_id=?').bind(child.id).all(),env.DB.prepare('SELECT assignment_id,activity FROM completions WHERE child_id=?').bind(child.id).all()]);
+ const [assignments,reviews,completed]=await Promise.all([env.DB.prepare(`SELECT a.*,EXISTS(SELECT 1 FROM config f WHERE f.key=('assignment_archived:' || a.id) AND f.value='1') AS archived FROM assignments a JOIN children c ON ${homeworkBelongsToStudent} WHERE c.id=? ORDER BY CASE WHEN a.group_id=c.group_id THEN 0 ELSE 1 END,a.due_date,a.updated_at`).bind(child.id).all<{id:string;unit_id:string;title:string;activities:string;updated_at:number;archived:number}>(),env.DB.prepare('SELECT word_id,step,due FROM reviews WHERE child_id=?').bind(child.id).all(),env.DB.prepare('SELECT assignment_id,activity FROM completions WHERE child_id=?').bind(child.id).all()]);
  const active=assignments.results.filter(a=>!a.archived).map(({archived,...a})=>a);
  const archived=assignments.results.filter(a=>a.archived).map(({id,title})=>({id,title}));
  const rewardsReady=syncHomeworkRewards(env.DB,child.id,active);
  const [homeworkProgress,lessonSettings,dashboard,rewards]=await Promise.all([
-  readStudentProgress(env.DB,child.id,assignments.results,completed.results),
+  readStudentProgress(env.DB,child.id,assignments.results,completed.results,lessons),
   publishedSettings(env.DB,lessons),
   rewardsReady.then(()=>studentDashboard(env.DB,child,now)),
   rewardsReady.then(()=>readRewards(env.DB,child.id,now)),
  ]);
- return respond({homeworkProgress,lessonSettings,dashboard,rewards,assignments:active,archivedAssignments:archived,progress:Object.fromEntries(reviews.results.map(r=>[r.word_id,{step:r.step,due:r.due}])),completed:completed.results,pending:false});
+ return respond({customLessons:customLessons.filter(l=>active.some(a=>a.unit_id===l.id)),homeworkProgress,lessonSettings,dashboard,rewards,assignments:active,archivedAssignments:archived,progress:Object.fromEntries(reviews.results.map(r=>[r.word_id,{step:r.step,due:r.due}])),completed:completed.results,pending:false});
  }
  if(path==='/practice-progress'&&request.method==='POST'){
  const child=await childAccess(data.childId);requireValue(child.approved,'Your teacher needs to approve this profile.');
@@ -493,7 +512,7 @@ export async function handle(request:Request,env:Env){
  ]);
  const rewards=await readRewards(env.DB,child.id,now);
  const completed=await env.DB.prepare('SELECT assignment_id,activity FROM completions WHERE child_id=?').bind(child.id).all();
- return respond({homeworkProgress:await readStudentProgress(env.DB,child.id,[assignment!],completed.results),saved:true,rewards,correct,duplicate:inserted[0].meta.changes===0,completed:completed.results});
+ return respond({homeworkProgress:await readStudentProgress(env.DB,child.id,[assignment!],completed.results,lessons),saved:true,rewards,correct,duplicate:inserted[0].meta.changes===0,completed:completed.results});
  }
  if(isSentenceLesson(assignment!.unit_id)&&['sentence-build','word-choice','sound-picture'].includes(activity)){
  const unit=lessons.find(l=>l.id===assignment!.unit_id),word=unit?.words.find(w=>w.id===data.wordId);
@@ -523,7 +542,7 @@ export async function handle(request:Request,env:Env){
  ]);
  const rewards=await readRewards(env.DB,child.id,now);
  const completed=await env.DB.prepare('SELECT assignment_id,activity FROM completions WHERE child_id=?').bind(child.id).all();
- return respond({homeworkProgress:await readStudentProgress(env.DB,child.id,[assignment!],completed.results),saved:true,rewards,duplicate:inserted[0].meta.changes===0,completed:completed.results});
+ return respond({homeworkProgress:await readStudentProgress(env.DB,child.id,[assignment!],completed.results,lessons),saved:true,rewards,duplicate:inserted[0].meta.changes===0,completed:completed.results});
  }
  throw new Failure('Page not found.',404);
  }catch(error){if(error instanceof Failure||error instanceof StaffError)return respond({error:error.message},error.status);return respond({error:'Could not save or load the classroom. Please try again.'},503)}

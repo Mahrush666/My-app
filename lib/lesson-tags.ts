@@ -1,9 +1,10 @@
 import type {Lesson} from '../github-pages/lessons';
 import type {UnitSettings} from './unit-activities';
-export const lessonTags=['vocab','grammar','reading'] as const;
+export const lessonTags=['vocab','grammar','reading','phonics'] as const;
 export type LessonTag=typeof lessonTags[number];
 export function tagsForLesson(lesson:Lesson,settings?:UnitSettings):LessonTag[]{
  if(settings?.tags)return settings.tags;
+ if(lesson.tags)return lesson.tags;
  const tags:LessonTag[]=[];
  if(lesson.words.some(w=>!/[.!?]/.test(w.en)&&w.en.trim().split(/\s+/).length<=3))tags.push('vocab');
  if(lesson.sentencePractice?.length)tags.push('grammar');

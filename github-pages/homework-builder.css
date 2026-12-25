@@ -1,0 +1,15 @@
+.wq-builder{background:white;border:1px solid #ddd8ed;border-radius:10px;margin:10px 0;padding:12px}
+.wq-builder summary{cursor:pointer;font-weight:600;color:#5736ba}
+.wq-builder fieldset{border:0;padding:0;min-width:0}
+.wb-row,.wb-option,.wb-list>div{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.wb-row label,.wb-option label,.wb-list>div button:first-child{flex:1 1 88px;min-width:0}
+.wb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.wb-grid>div{min-width:0}
+.wq-builder :is(input,textarea,select):not([type=checkbox]){display:block;width:100%;min-width:0;box-sizing:border-box;padding:6px;border:1px solid #dcd5ed;border-radius:6px;font:inherit;margin:4px 0}
+.wq-builder input[type=checkbox]{width:auto;margin-right:5px}
+.wq-builder :is(label,small,button){font-size:13px;line-height:1.4}
+.wb-list{display:grid;gap:4px;max-height:340px;overflow:auto}
+.wb-list button{text-align:left;white-space:normal}
+.wb-list b{color:#966200}
+.wb-list .ready{color:#05755b}
+.wq-builder details{margin:10px 0}

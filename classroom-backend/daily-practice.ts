@@ -4,7 +4,7 @@ import {countsForHomework} from '../lib/teacher-homework';
 import {archivedAssignments} from './assignment-overview';
 import {isListeningSentenceLesson} from '../lib/sentence-lesson';
 import type {D1Database} from '@cloudflare/workers-types';
-import {lessons} from '../github-pages/lessons';
+import {lessons as builtins} from '../github-pages/lessons';
 import {publishedSettings} from './lesson-settings';
 import {yesNoQuestion} from '../lib/action-questions';
 import {wordAudioChoices} from '../lib/word-audio-choices';
@@ -22,7 +22,7 @@ export async function dailyEnabled(db:D1Database,group:string){return Number((aw
 export function dailyPracticeSetting(db:D1Database,groupId:string,enabled:boolean){
  return db.prepare('INSERT INTO daily_practice_groups(group_id,enabled) VALUES(?,?) ON CONFLICT(group_id) DO UPDATE SET enabled=excluded.enabled').bind(groupId,Number(enabled));
 }
-export async function dailyPractice(db:D1Database,child:Child,now:number){
+export async function dailyPractice(db:D1Database,child:Child,now:number,lessons=builtins){
  const day=dailyDay(now);
  const vocabularySettings=await publishedSettings(db,lessons);
  const eligibleTask=(task:DailyTask)=>{const lesson=lessons.find(l=>l.id===task.unitId);return Boolean(lesson&&dailyVocabularyActivities.includes(task.activity)&&vocabularyWords(lesson,vocabularySettings[lesson.id]).some(w=>w.id===task.wordId))};
@@ -141,7 +141,7 @@ export async function dailyPractice(db:D1Database,child:Child,now:number){
    options:task.options?.map(option=>({...option,image:question?.optionImages?.[question.options.indexOf(option.text)]||option.image,recording:recordings[option.text]||option.recording}))});
  }),done:answers.results.map(a=>a.task_id),finished:Number(run!.finished_at)>0};
 }
-export async function answerDaily(db:D1Database,child:Child,now:number,data:{runId?:unknown;taskId?:unknown;answer?:unknown;eventId?:unknown}){
+export async function answerDaily(db:D1Database,child:Child,now:number,data:{runId?:unknown;taskId?:unknown;answer?:unknown;eventId?:unknown},lessons=builtins){
  const [enabled,run,archived]=await Promise.all([
   dailyEnabled(db,child.group_id),
   db.prepare('SELECT * FROM daily_runs WHERE id=? AND child_id=? AND group_id=? AND day=?').bind(String(data.runId),child.id,child.group_id,dailyDay(now)).first<SavedRun>(),
@@ -166,7 +166,7 @@ export async function answerDaily(db:D1Database,child:Child,now:number,data:{run
  const completed=progress.exercises.filter(e=>e.total>0&&e.done===e.total).map(e=>db.prepare('INSERT OR IGNORE INTO completions(child_id,assignment_id,activity,completed_at) VALUES(?,?,?,?)').bind(child.id,assignment!.id,e.activity,now));
  const statements=[...completed,...homeworkRewardStatement(db,child.id,assignment!)];
  if(statements.length)await db.batch(statements);
- const updated=await dailyPractice(db,child,now);
+ const updated=await dailyPractice(db,child,now,lessons);
  return {...updated,correct};
 }
 export async function dailyReport(db:D1Database,group:string,now:number){

@@ -16,7 +16,13 @@ export async function classroomRequest<T>(endpoint:string,path:string,data?:unkn
  // Only the classroom's explicit rejection of a saved session requires signing in again.
  // Connection failures, permission errors and incorrect login attempts keep the current session.
  if(r.status===401&&d.error==='Please sign in.'&&session){for(const listener of expiredListeners)listener(session);throw Error('Your sign-in has expired. Please sign in again. 登录已过期，请重新登录。')}
- if(!r.ok)throw Error(d.error||'Could not open this classroom.');return d}
+ if(!r.ok)throw Error(d.error||'Could not open this classroom.');
+ const custom=(d as {customLessons?:import('../github-pages/lessons').Lesson[]}).customLessons;
+ if(Array.isArray(custom)&&custom.length){
+  const {lessons}=await import('../github-pages/lessons');
+  for(const item of custom)if(item.id.startsWith('hw-')&&!lessons.some(l=>l.id===item.id))lessons.push(item);
+ }
+ return d}
  catch(e){if(e instanceof TypeError||e instanceof Error&&e.name==='AbortError')throw Error('Cannot reach the classroom. Check your connection and try again. 无法连接教室，请重试。');throw e}
  finally{clearTimeout(timeout)}
 }

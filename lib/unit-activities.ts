@@ -41,7 +41,7 @@ export function validateSettings(input: unknown, ids: string[]): Settings {
  const activities=enabledActivities(value.activities);
  // Old speaking-only links become listening practice instead of an empty lesson.
  if(!activities.length&&value.activities.includes('picture-speak'))activities.push('picture-listen');
- output[id]={activities:beehiveActivities(id,activities,beehiveContextDefaults[beehiveLessonNumber(id)]||activities),age:typeof value.age==='string'?value.age.slice(0,40):'',...(Array.isArray(value.tags)?{tags:[...new Set(value.tags.filter((t):t is import('./lesson-tags').LessonTag=>['vocab','grammar','reading'].includes(t)))]}:{})};
+ output[id]={activities:beehiveActivities(id,activities,beehiveContextDefaults[beehiveLessonNumber(id)]||activities),age:typeof value.age==='string'?value.age.slice(0,40):'',...(Array.isArray(value.tags)?{tags:[...new Set(value.tags.filter((t):t is import('./lesson-tags').LessonTag=>['vocab','grammar','reading','phonics'].includes(t)))]}:{})};
  }
  }return output;
 }

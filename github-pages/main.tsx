@@ -26,10 +26,15 @@ function App() {
  const student=query.get('student')==='1'||query.has('settings')||params.has('settings');
  const [teacher,setTeacher]=useState(params.get('view')==='materials');
  const [settings,setSettings]=useState<Settings>(()=>{try{return validateSettings(JSON.parse(localStorage.getItem('wordquest-unit-settings-v1')||'{}'),lessons.map(l=>l.id))}catch{return {}}});
- const [shared]=useState<Settings>(()=>{try{return validateSettings(JSON.parse(query.get('settings')||params.get('settings')||'{}'),lessons.map(l=>l.id))}catch{return {}}});
+ const shared:Settings=(()=>{try{return validateSettings(JSON.parse(query.get('settings')||params.get('settings')||'{}'),lessons.map(l=>l.id))}catch{return {}}})();
  const initialLesson=lessons.find(l=>l.id===(query.get('unit')||params.get('unit')));
  const [book,setBook]=useState(initialLesson?.book||(!student&&bookNames(lessons,true).includes(query.get('book')||'')?query.get('book')!:'')),[chapter,setChapter]=useState(initialLesson?.unit?.id||''),[lessonId,setLessonId]=useState(initialLesson?.id||'');
  const published=usePublishedLessons(lessons.map(l=>l.id),!online,!teacher);
+ useEffect(()=>{
+  if(student&&initialLesson?.id.startsWith('hw-')&&!published.loading){
+   setBook(initialLesson.book);setChapter(initialLesson.unit?.id||'');setLessonId(initialLesson.id);
+  }
+ },[initialLesson?.id,student,published.loading]);
  const latestSettings={...settings,...published.settings};
  const latestShared=Object.fromEntries(Object.entries(shared).map(([id,value])=>[id,published.settings[id]||value]));
  async function save(next:Settings,changes:Settings){if(Object.values(next).some(v=>!v.activities.length))throw new Error('Choose an activity in every edited unit.');const session=sessionSaved();if(session?.role!=='teacher')throw Error('Sign in as a teacher to save lesson settings online.');const endpoint=session.endpoint||await configuredEndpoint();const result=await classroomRequest<{settings:Settings}>(endpoint,'/lesson-settings',{settings:changes},session);const merged={...next,...result.settings};localStorage.setItem('wordquest-unit-settings-v1',JSON.stringify(merged));setSettings(merged);published.replace({...published.settings,...result.settings});}

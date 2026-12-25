@@ -1,11 +1,11 @@
 import type {D1Database} from '@cloudflare/workers-types';
-import {lessons} from '../github-pages/lessons';
+import {lessons as builtins} from '../github-pages/lessons';
 import {studentHomeworkProgress,homeworkItems} from '../lib/student-homework-progress';
 import {requiresAnswers} from '../lib/homework-completion';
 import type {WeeklyClass} from '../lib/weekly-homework-report';
 import {addDays,chinaDay} from '../lib/teacher-dashboard';
 import {countsForHomework} from '../lib/teacher-homework';
-export async function weeklyHomeworkReport(db:D1Database,group:string,week:string):Promise<WeeklyClass>{
+export async function weeklyHomeworkReport(db:D1Database,group:string,week:string,lessons=builtins):Promise<WeeklyClass>{
  const end=addDays(week,7),startTime=Date.parse(week+'T00:00:00+08:00'),endTime=startTime+7*86400000;
  const [children,assignments,attempts,completed]=await Promise.all([
  db.prepare('SELECT id,name FROM children WHERE group_id=? AND approved=1 ORDER BY name').bind(group).all<{id:string;name:string}>(),

@@ -8,7 +8,7 @@ export function usePublishedLessons(ids:string[],enabled:boolean,poll:boolean){
  useEffect(()=>{
   if(!enabled){setLoading(false);return;}
   let alive=true,busy=false;
-  async function refresh(){if(busy)return;busy=true;try{const endpoint=await configuredEndpoint();if(!endpoint)throw Error('Classroom is not connected.');const result=await classroomRequest<{settings:Settings}>(endpoint,'/lesson-settings');if(alive){const next=validateSettings(result.settings,ids);setSettings(next);setError('');try{localStorage.setItem(cacheKey,JSON.stringify(next))}catch{}}}catch{if(alive)setError('Could not refresh lesson settings. 暂时无法更新课程设置。')}finally{busy=false;if(alive)setLoading(false)}}
+  async function refresh(){if(busy)return;busy=true;try{const endpoint=await configuredEndpoint();if(!endpoint)throw Error('Classroom is not connected.');const result=await classroomRequest<{settings:Settings}>(endpoint,'/lesson-settings');if(alive){const next=validateSettings(result.settings,(await import('../github-pages/lessons')).lessons.map(l=>l.id));setSettings(next);setError('');try{localStorage.setItem(cacheKey,JSON.stringify(next))}catch{}}}catch{if(alive)setError('Could not refresh lesson settings. 暂时无法更新课程设置。')}finally{busy=false;if(alive)setLoading(false)}}
   void refresh();const visible=()=>{if(document.visibilityState==='visible')void refresh()};
   const timer=poll?setInterval(()=>void refresh(),60000):undefined;
   if(poll){window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',visible)}

@@ -5,10 +5,10 @@
 .family-relationships-practice .action-picture-choices button{align-self:start}
 .family-relationships-practice .action-practice[data-mode="look-listen"]{display:flex;flex-direction:column}
 .family-relationships-practice .action-practice[data-mode="look-listen"]>.quiz-top{order:0}
-.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-written-word{order:1;margin:12px 0}
-.family-relationships-practice .action-practice[data-mode="look-listen"]>.action-listen{order:2;align-self:center}
-.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-question{order:3;align-self:center}
-.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-prompt{order:4}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-written-word{order:2;margin:12px 0}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.action-listen{order:3;align-self:center}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-question{order:4;align-self:center}
+.family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-prompt{order:1}
 .family-relationships-practice .action-practice[data-mode="look-listen"]>.picture-instruction{order:5}
 .family-relationships-practice .action-practice[data-mode="look-listen"]>.feedback{order:6}
 .family-relationships-practice .action-practice[data-mode="look-listen"]>.action-card-navigation{order:7}

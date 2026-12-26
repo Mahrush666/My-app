@@ -1,7 +1,7 @@
 import {isTrip,tripModes} from '../lib/trip';
 import {sceneTitle} from '../lib/scene-practice';
 import SceneRound from './scene-round';
-import {sceneModes} from '../lib/scene-practice';
+import {isMaker,makerModes,sceneModes} from '../lib/scene-practice';
 import './family-relationships.css';
 import {LessonCourseInfo} from '../github-pages/course-info';
 import CvcWordBuilder from './cvc-word-builder';
@@ -59,7 +59,7 @@ function PracticeContent({resumeScope,preview=false,completedActivities=[],compl
  const lessonData={id:unitId,words:vocabulary,readings,videos,story,readingStory,sentencePractice};
  const scenes=!!sceneTitle(vocabulary,'sound-picture');
  const supported=enabledActivities(requestedActivities).filter(a=>supportsActivity(a,lessonData));
- const activities=scenes?(isTrip(vocabulary)?tripModes:sceneModes).filter(a=>supported.includes(a)):onlyDue?supported:orderHomeworkActivities(supported,orderedHomework&&!preview&&supportsActivity('look-listen',lessonData),hasLessonSong(videos));
+ const activities=scenes?(isTrip(vocabulary)?tripModes:isMaker(vocabulary)?makerModes:sceneModes).filter(a=>supported.includes(a)):onlyDue?supported:orderHomeworkActivities(supported,orderedHomework&&!preview&&supportsActivity('look-listen',lessonData),hasLessonSong(videos));
  const sentenceMode=isSentenceLesson(unitId);
  const isAiVocabulary=unitId==='ai-course-lesson1';
  const isSpellingExtra=Boolean(unitId?.startsWith('pu1-extra-spelling-'));

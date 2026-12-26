@@ -4,7 +4,10 @@ import type {Word} from '../app/words';
 import type {ActivityId} from './unit-activities';
 export const scenePrefix='Sentence practice · ';
 export const sceneModes:ActivityId[]=['sound-picture','picture-listen','word-choice','word-sound','sentence-build','sentence-speak'];
+export const makerModes:ActivityId[]=['sound-picture','picture-listen','sentence-build','look-listen'];
+export const isMaker=(words:Word[])=>words[0]?.category===scenePrefix+'Create my dinosaur';
 export function sceneTitle(words:Word[],mode:string){
+ if(isMaker(words)&&mode==="look-listen")return "Create my dinosaur";
  if(isTrip(words))return tripLabels[tripModes.indexOf(mode as ActivityId)]||'';
  if(!words[0]?.category?.startsWith(scenePrefix))return '';
  return ['Listen and choose','True or false','This, that, these, those',words[0].category.slice(scenePrefix.length)||'Listen to the clues','Build the sentence','Look and speak'][sceneModes.indexOf(mode as ActivityId)]||'';
@@ -22,7 +25,7 @@ export function prepareScenes(l:Lesson){
   return l;
  }
  if(!sceneTitle(l.words,'sound-picture'))return l;
- l.allowedActivities=[...sceneModes];
+ l.allowedActivities=isMaker(l.words)?[...makerModes]:[...sceneModes];
  l.words.forEach((w,i)=>{
   w.recording=sceneClip(w.sentence);
   const s=l.sentencePractice?.[i];
@@ -37,5 +40,9 @@ export function sceneDraft(d:Template):Template{
  return {...d,tags:['vocab','grammar'],words:rows.map(([text,clues,wrong],i)=>[text,clues,wrong?.replace(/[.!?]$/,''),sentences[i]].join(' | ')).join('\n'),sentences:sentences.join('\n'),activities:d.activities??sceneModes};
 }
 export function validateScenes(l:Lesson){
+ if(isMaker(l.words)){
+  if(l.words.length<4||l.words.some(w=>!w.picture||!w.icon||w.icon===w.en))throw Error('Add four or more dinosaur pictures and different false sentences.');
+  return;
+ }
  if(l.words.some(w=>!w.picture||!w.zh||!w.icon||w.icon.toLowerCase()===w.en.toLowerCase()||! /^(This|That|These|Those)\s+\S+\s+\S+\s+\S+/.test(w.en)))throw Error('Add a picture, clues and a different false sentence for each row. Start with This, That, These or Those and use at least four words.');
 }

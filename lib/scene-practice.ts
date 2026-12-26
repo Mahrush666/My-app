@@ -1,9 +1,11 @@
+import {isTrip,tripLabels,tripModes,tripSound} from './trip';
 import type {Lesson} from '../github-pages/lessons';
 import type {Word} from '../app/words';
 import type {ActivityId} from './unit-activities';
 export const scenePrefix='Sentence practice · ';
 export const sceneModes:ActivityId[]=['sound-picture','picture-listen','word-choice','word-sound','sentence-build','sentence-speak'];
 export function sceneTitle(words:Word[],mode:string){
+ if(isTrip(words))return tripLabels[tripModes.indexOf(mode as ActivityId)]||'';
  if(!words[0]?.category?.startsWith(scenePrefix))return '';
  return ['Listen and choose','True or false','This, that, these, those',words[0].category.slice(scenePrefix.length)||'Listen to the clues','Build the sentence','Look and speak'][sceneModes.indexOf(mode as ActivityId)]||'';
 }
@@ -14,6 +16,11 @@ export function sceneClip(text:string){
  return 'lesson-audio/'+([19,21,25,27,28,29,30].includes(i)?'act3-u9/'+text:'dino/'+i)+'.mp3';
 }
 export function prepareScenes(l:Lesson){
+ if(isTrip(l.words)){
+  l.allowedActivities=[...tripModes];
+  l.words.forEach(w=>{w.recording=tripSound(w.sentence)});
+  return l;
+ }
  if(!sceneTitle(l.words,'sound-picture'))return l;
  l.allowedActivities=[...sceneModes];
  l.words.forEach((w,i)=>{

@@ -1,0 +1,12 @@
+.dino-maker{max-width:740px;margin:auto;text-align:center;color:#173250}
+.dino-maker svg,.dino-maker img{width:100%;max-width:440px;height:auto;display:block;border-radius:18px;margin:auto}
+.dino-maker img{max-width:min(400px,42vh);-webkit-touch-callout:default;user-select:auto}
+.dino-maker fieldset{border:none;min-width:0;padding:8px 0}
+.dino-maker fieldset div{text-align:left;margin:5px 0}
+.dino-maker b{display:inline-block;min-width:104px;font-size:15px}
+.dino-maker button,.dino-maker a,.dino-maker input{display:inline-block;padding:9px 12px;margin:3px;font:600 16px system-ui;border:1px solid #bbd6de;border-radius:13px;background:white;color:#163653;text-decoration:none;cursor:pointer}
+.dino-maker input{width:160px}
+.dino-maker span{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.dino-maker [aria-pressed=true]{background:#def8ed;border-color:#087258;box-shadow:inset 0 0 0 1px #087258}
+.dino-maker .go,.dino-maker a{background:#086757;color:white}
+@media(min-width:700px){.dino-maker:has(fieldset){display:grid;grid-template-columns:46% 54%;align-items:center;gap:8px}}

@@ -20,9 +20,20 @@ export async function classroomRequest<T>(endpoint:string,path:string,data?:unkn
  const custom=(d as {customLessons?:import('../github-pages/lessons').Lesson[]}).customLessons;
  if(Array.isArray(custom)&&custom.length){
   const {lessons}=await import('../github-pages/lessons');
-  for(const item of custom)if(item.id.startsWith('hw-')&&!lessons.some(l=>l.id===item.id))lessons.push(item);
+  for(const item of custom)if(item.id.startsWith('hw-')&&!lessons.some(l=>l.id===item.id)){applyMuseumMedia(item);lessons.push(item);}
  }
  return d}
  catch(e){if(e instanceof TypeError||e instanceof Error&&e.name==='AbortError')throw Error('Cannot reach the classroom. Check your connection and try again. 无法连接教室，请重试。');throw e}
  finally{clearTimeout(timeout)}
+}
+
+const museumWords = new Set(["museum","metro","tour guide","dinosaurs","taxi","bus","plane","car","wings","horns","grass","meat","claws","teeth","bones","small","big","crayons","draw","fly","paper","nut","fit","wet","dip","gum","get"]);
+function applyMuseumMedia(lesson:import('../github-pages/lessons').Lesson) {
+ if(lesson.book!=='ACT3'||lesson.unit?.number!==9)return;
+ for(const word of lesson.words){
+  const key=word.en.trim().toLowerCase();
+  if(!museumWords.has(key))continue;
+  word.recording ??= 'lesson-audio/act3-u9/'+key.replace(' ','-')+'.mp3';
+  if(key==='tour guide' && lesson.title==='Lesson 1 · Getting to the museum')word.picture='lesson-audio/act3-u9/tour-guide.jpg';
+ }
 }

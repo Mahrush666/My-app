@@ -1,0 +1,13 @@
+.town{display:grid;justify-items:center;gap:14px;width:min(100%,600px);margin:0 auto;padding:16px 0;color:#182a40;text-align:center}
+.town header{width:100%;display:flex;justify-content:space-between;font-size:19px}
+.town button{border:2px solid #dce4ee;border-radius:15px;background:white;color:#17314b;font:inherit;font-weight:650;min-height:46px;padding:9px;cursor:pointer}
+.town .town-main{background:#086b63;color:white;padding:12px 22px;border-color:#086b63}
+.town button[aria-pressed=true],.town button:focus-visible{outline:3px solid #ffab37}
+.town img{display:block;width:100%;border-radius:11px}
+.town img.town-place{width:min(42%,23vh)}
+.town-grid,.town-route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}
+.town-grid button,.town-route button{width:100%;padding:4px}
+.town-grid div{display:grid;gap:8px}
+.town-route{max-width:280px}
+.town h3{margin:0}
+.town small{font-size:15px}

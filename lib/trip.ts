@@ -1,0 +1,11 @@
+import type {ActivityId} from './unit-activities';
+import type {Word} from '../app/words';
+import data from './trip-data.json';
+export const tripModes:ActivityId[]=['sound-picture','word-sound','picture-listen','word-choice','look-listen'];
+export const tripTitle='Plan your trip · Museum and town';
+export const tripLabels=['Listen and choose','Where are we going?','Who works here?','Complete the dialogue','Plan your trip'];
+export const isTrip=(words:Word[])=>words[0]?.category===tripTitle&&words.every(w=>tripIndex(w)>=0);
+export const tripIndex=(w:Word)=>data.rows.findIndex(row=>row[0]===w.sentence);
+export const tripLines=[...data.travel,...data.rows.flat()];
+export const tripSound=(text:string)=>'lesson-audio/trip/'+tripLines.indexOf(text)+'.mp3';
+export const tripImage=(kind:string,i:number)=>'lesson-audio/trip/'+kind+i+'.jpg';

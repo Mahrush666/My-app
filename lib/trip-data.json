@@ -1,0 +1,89 @@
+{
+  "places": [
+    "museum",
+    "fire station",
+    "farm",
+    "hospital",
+    "zoo",
+    "library"
+  ],
+  "people": [
+    "guide",
+    "firefighter",
+    "farmer",
+    "doctor",
+    "zookeeper",
+    "librarian"
+  ],
+  "sights": [
+    "dinosaurs",
+    "fire engines",
+    "cows",
+    "ambulances",
+    "elephants",
+    "books"
+  ],
+  "travel": [
+    "Let's take the metro.",
+    "Let's take a taxi.",
+    "Let's take the bus.",
+    "Let's go by car.",
+    "Let's go by plane."
+  ],
+  "rows": [
+    [
+      "Let's go to the museum.",
+      "We can see dinosaur bones. A guide shows us around.",
+      "We are going to see a guide.",
+      "We can see dinosaurs.",
+      "How do we go to the museum?",
+      "Who are we going to see at the museum?",
+      "What can we see at the museum?"
+    ],
+    [
+      "Let's go to the fire station.",
+      "There is a red truck. Firefighters work here.",
+      "We are going to see a firefighter.",
+      "We can see fire engines.",
+      "How do we go to the fire station?",
+      "Who are we going to see at the fire station?",
+      "What can we see at the fire station?"
+    ],
+    [
+      "Let's go to the farm.",
+      "I can hear cows. A farmer drives a tractor.",
+      "We are going to see a farmer.",
+      "We can see cows.",
+      "How do we go to the farm?",
+      "Who are we going to see at the farm?",
+      "What can we see at the farm?"
+    ],
+    [
+      "Let's go to the hospital.",
+      "Doctors help sick people here.",
+      "We are going to see a doctor.",
+      "We can see ambulances.",
+      "How do we go to the hospital?",
+      "Who are we going to see at the hospital?",
+      "What can we see at the hospital?"
+    ],
+    [
+      "Let's go to the zoo.",
+      "We can see elephants and giraffes.",
+      "We are going to see a zookeeper.",
+      "We can see elephants.",
+      "How do we go to the zoo?",
+      "Who are we going to see at the zoo?",
+      "What can we see at the zoo?"
+    ],
+    [
+      "Let's go to the library.",
+      "We can borrow books and read quietly.",
+      "We are going to see a librarian.",
+      "We can see books.",
+      "How do we go to the library?",
+      "Who are we going to see at the library?",
+      "What can we see at the library?"
+    ]
+  ]
+}

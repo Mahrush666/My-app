@@ -1,3 +1,4 @@
+import {tripTitle,isTrip} from '../lib/trip';
 import {sceneTitle} from '../lib/scene-practice';
 import {sceneModes,scenePrefix,prepareScenes,validateScenes,sceneDraft} from '../lib/scene-practice';
 import {useState} from 'react';
@@ -41,7 +42,7 @@ export default function HomeworkBuilder({book,settings,open}:{book:string;settin
  let generated:Lesson|undefined,error='';
  const scene=d.title.startsWith(scenePrefix);
  const draft=scene?sceneDraft(d):d;
- try{generated=generate(draft,lessons);if(scene){validateScenes(generated);prepareScenes(generated);generated.defaultActivities=d.activities??sceneModes}}catch(e){generated=undefined;error=(e as Error).message}
+ try{generated=generate(draft,lessons);if(d.title===tripTitle){if(!isTrip(generated.words))throw Error("Use the original destinations or change the topic.");prepareScenes(generated);}if(scene){validateScenes(generated);prepareScenes(generated);generated.defaultActivities=d.activities??sceneModes}}catch(e){generated=undefined;error=(e as Error).message}
  const lesson=generated;
  function save(){try{localStorage.setItem(localKey,JSON.stringify(d));status('Draft saved on this device.')}catch{status('Storage full. Download the template instead.')}}
  function load(json:string){

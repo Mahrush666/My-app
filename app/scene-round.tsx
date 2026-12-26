@@ -1,3 +1,6 @@
+import Trip from './trip';
+import {isTrip,tripModes,tripSound} from '../lib/trip';
+import type {ActivityId} from '../lib/unit-activities';
 import {useEffect,useState} from 'react';
 import type {Word} from './words';
 import {speak,stopSpeaking} from '../lib/audio';
@@ -11,6 +14,7 @@ export default function SceneRound({words,mode,save}:{words:Word[],mode:string,s
  const [queue]=useState(()=>shuffle([...words]));
  const [even]=useState(()=>Math.random()<.5);
  const [index,next]=useState(0);
+ if(isTrip(words))return <Trip words={words} step={tripModes.indexOf(mode as ActivityId)} save={save} play={s=>speak(s,tripSound(s))} stop={stopSpeaking} asset={publicAsset} finish={()=>window.dispatchEvent(new CustomEvent('wordquest-exercise-finished',{detail:{kind:'exercise'}}))}/>;
  const word=queue[index];
  if(!word)return <section><FinishCelebration/><h2>Finished! 完成！</h2><button onClick={()=>next(0)}>Try again 再练习</button></section>;
  return <Question match={(index%2===0)===even} key={index} {...{words,mode,word,index,save}} advance={()=>next(index+1)}/>;

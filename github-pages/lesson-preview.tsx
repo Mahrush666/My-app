@@ -1,3 +1,4 @@
+import {sceneTitle} from '../lib/scene-practice';
 import {beehiveMissionName} from '../lib/beehive-activities';
 import {cashierActivityTitle} from '../lib/illustrated-reading';
 import {useEffect,useRef,useState} from 'react';
@@ -14,7 +15,7 @@ import './lesson-preview.css';
 export default function LessonPreview({lesson,activity,age,onClose}:{lesson:Lesson;activity:ActivityId;age:string;onClose:()=>void}){
  const [tab,setTab]=useState<'try'|'items'>('try'),[start,setStart]=useState(0),[version,setVersion]=useState(0);
  const returnFocus=useRef(document.activeElement as HTMLElement|null),body=useRef<HTMLDivElement>(null);
- const option=activityOptions.find(a=>a[0]===activity)!,items=previewItems(lesson,activity),sample=previewFrom(lesson,activity,start);
+ const base=activityOptions.find(a=>a[0]===activity)!,option=[base[0],base[1],sceneTitle(lesson.words,activity)||base[2],base[3]] as const,items=previewItems(lesson,activity),sample=previewFrom(lesson,activity,start);
  useEffect(()=>()=>{stopSpeaking();returnFocus.current?.focus()},[]);
  function pause(){stopSpeaking();body.current?.querySelectorAll('audio,video').forEach(el=>(el as HTMLMediaElement).pause())}
  function switchTab(next:'try'|'items'){pause();setTab(next)}
@@ -27,3 +28,4 @@ export default function LessonPreview({lesson,activity,age,onClose}:{lesson:Less
  </div><footer className="preview-footer"><UiText text="Preview only · Student progress is not saved 仅供预览 · 不保存学生进度"/></footer>
  </Dialog.Content></Dialog.Portal></Dialog.Root>
 }
+

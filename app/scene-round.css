@@ -1,0 +1,12 @@
+.scene-round{display:grid;gap:12px;justify-items:center;text-align:center;margin:auto;max-width:580px;font-size:18px}
+.scene-round header{width:100%;display:flex;justify-content:space-between;gap:8px}
+.scene-round img{display:block;width:100%;border-radius:14px}
+.scene-round>img{width:min(100%,340px,40vh)}
+.scene-round button{min-height:48px;border-radius:14px;font-size:18px;font-weight:700}
+.scene-round p{margin:0;font-weight:700}
+.scene-images,.scene-buttons{display:grid;grid-template-columns:repeat(2,1fr);width:100%;gap:10px}
+.scene-images{max-width:min(100%,60vh)}
+.scene-images button,.scene-buttons button{border:2px solid #d9d4ef;background:white;color:#352957;padding:3px}
+.scene-images button:focus,.scene-buttons button:focus{border-color:#6742ec}
+.scene-images button:only-child{grid-column:1/-1}
+.scene-images button:nth-child(3):last-child{grid-column:1/-1;width:50%;justify-self:center}

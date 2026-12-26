@@ -1,3 +1,6 @@
+import {tripTitle,isTrip} from '../lib/trip';
+import {sceneTitle} from '../lib/scene-practice';
+import {sceneModes,scenePrefix,prepareScenes,validateScenes,sceneDraft} from '../lib/scene-practice';
 import {useState} from 'react';
 import {blankTemplate,generate,type Template} from '../lib/homework-template';
 import {lessonTags} from '../lib/lesson-tags';
@@ -37,7 +40,9 @@ export default function HomeworkBuilder({book,settings,open}:{book:string;settin
  const units=[...new Set([...(course?.units.map(u=>u.number)||[]),...officialPlannerLessons.filter(p=>p.book===d.book).map(p=>p.unit),...lessons.filter(l=>l.book===d.book).map(l=>l.unit?.number??0)])].sort((a,b)=>a-b);
  function patch(change:Partial<Template>){set(prev=>({...prev,activities:null,...change}));status('');show(undefined)}
  let generated:Lesson|undefined,error='';
- try{generated=generate(d,lessons)}catch(e){error=(e as Error).message}
+ const scene=d.title.startsWith(scenePrefix);
+ const draft=scene?sceneDraft(d):d;
+ try{generated=generate(draft,lessons);if(d.title===tripTitle){if(!isTrip(generated.words))throw Error("Use the original destinations or change the topic.");prepareScenes(generated);}if(scene){validateScenes(generated);prepareScenes(generated);generated.defaultActivities=d.activities??sceneModes}}catch(e){generated=undefined;error=(e as Error).message}
  const lesson=generated;
  function save(){try{localStorage.setItem(localKey,JSON.stringify(d));status('Draft saved on this device.')}catch{status('Storage full. Download the template instead.')}}
  function load(json:string){
@@ -54,7 +59,7 @@ export default function HomeworkBuilder({book,settings,open}:{book:string;settin
   try{
    const session=sessionSaved();
    if(session?.role!=='teacher')throw Error('Sign in as the owner to publish.');
-   const body={template:{...d,unitTitle:d.unitTitle||plans[0]?.unitTitle||course?.units.find(u=>u.number===d.unit)?.title||''}};
+   const body={template:{...draft,unitTitle:d.unitTitle||plans[0]?.unitTitle||course?.units.find(u=>u.number===d.unit)?.title||''}};
    if(JSON.stringify(body).length>1000000)throw Error('Pictures exceed the 1 MB lesson limit. Use smaller pictures.');
    const {id}=await classroomRequest<{id:string}>(session.endpoint,'/homework-template',body,session);
    const saved=lessons.find(x=>x.id===id);
@@ -69,7 +74,7 @@ export default function HomeworkBuilder({book,settings,open}:{book:string;settin
  function field(key:'words'|'sentences'|'pages'|'questions',label:string,example:string){
   const prefix=key==='words'?'w':key==='pages'?'p':'';
   return <div><label>{label}<textarea rows={4} value={d[key]} placeholder={example} onChange={e=>patch({[key]:e.target.value})}/></label>
-  {prefix&&<details><summary>Pictures · optional, matched by row</summary>{d[key].split('\n').map(t=>t.trim()).filter(Boolean).map((line,i)=>{
+  {prefix&&<details><summary>Pictures · {scene?'required':'optional'}, matched by row</summary>{d[key].split('\n').map(t=>t.trim()).filter(Boolean).map((line,i)=>{
    const k=prefix+i;
    return <label key={k}>{i+1}. {line.slice(0,38)} {d.images[k]&&<><img width="60" alt="" src={d.images[k]}/><button onClick={()=>{const images={...d.images};delete images[k];patch({images})}}>Remove</button></>}
    <input type="file" accept="image/*" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const url=await picture(f);set(prev=>({...prev,activities:null,images:{...prev.images,[k]:url}}))}catch{status('Unable to read picture.')}}}/></label>
@@ -92,21 +97,23 @@ export default function HomeworkBuilder({book,settings,open}:{book:string;settin
  <button onClick={()=>{const next=skip.includes(p.id)?skip.filter(x=>x!==p.id):[...skip,p.id];try{localStorage.setItem(localKey+'-skip',JSON.stringify(next));mark(next)}catch{status('Could not save preference.')}}}>{skip.includes(p.id)?'Restore':'Skip'}</button></div>)}
  {!plans.length&&<small>No detailed plan list for this unit. Only published entries can be counted.</small>}</div>
  <small>Skip marks a plan as optional on this device. Select a missing plan to fill its title.</small>
+ <button type="button" onClick={()=>patch(scene?{title:d.title.slice(scenePrefix.length)}:{title:scenePrefix+(d.title||'Listen to the clues'),tags:['vocab','grammar']})}>{scene?'Use standard format':'Use picture sentence practice'}</button>
+ {scene&&<p>Add at least four pictures. Start each sentence with This, That, These or Those. Use four or more words and leave off the final period. Give each picture distinct clues and a false sentence.</p>}
  <details><summary>Textbook reference</summary><input type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(f)attach(URL.createObjectURL(f))}}/>{reference&&<img alt="Textbook reference" style={{width:'100%'}} src={reference}/>}<small>Copy the content into the fields. This reference stays on your device.</small></details>
  </div><div>
  <div className="wb-row"><label>Lesson<input value={d.number} onChange={e=>patch({number:e.target.value})}/></label>
- <label>Topic<input value={d.title} onChange={e=>patch({title:e.target.value})}/></label>
+ <label>Topic<input value={scene?d.title.slice(scenePrefix.length):d.title} onChange={e=>patch({title:(scene?scenePrefix:'')+e.target.value})}/></label>
  <label>Age<select value={d.age} onChange={e=>patch({age:e.target.value})}><option>3–5</option><option>6–12</option></select></label></div>
- <div className="wb-row">{lessonTags.map(t=><label key={t}><input type="checkbox" checked={d.tags.includes(t)} onChange={e=>patch({tags:e.target.checked?[...d.tags,t]:d.tags.filter(x=>x!==t)})}/>{t==='reading'?'Story & reading':t}</label>)}</div>
- {(d.tags.includes('vocab')||d.tags.includes('phonics'))&&field('words','Words · English | Chinese | emoji | sentence | spelling parts','cat | 猫 | 🐈 | A cat sits. | c/a/t\ndog\nfox\npig')}
- {d.tags.includes('grammar')&&field('sentences','Target sentences · one per line','I have a ball.\nShe has a doll.')}
+ <div className="wb-row">{lessonTags.map(t=><label key={t}><input type="checkbox" disabled={scene} checked={d.tags.includes(t)} onChange={e=>patch({tags:e.target.checked?[...d.tags,t]:d.tags.filter(x=>x!==t)})}/>{t==='reading'?'Story & reading':t}</label>)}</div>
+ {(d.tags.includes('vocab')||d.tags.includes('phonics'))&&field('words',scene?'Sentence | clues | false sentence':'Words · English | Chinese | emoji | sentence | spelling parts',scene?'This dinosaur has wings | It is green. It can fly. | This dinosaur has horns':'cat | 猫 | 🐈 | A cat sits. | c/a/t\ndog\nfox\npig')}
+ {!scene&&d.tags.includes('grammar')&&field('sentences','Target sentences · one per line','I have a ball.\nShe has a doll.')}
  {d.tags.includes('reading')&&<>{field('pages','Story · one page per line','Jake goes to the zoo.\nHe sees a panda.')}
  {field('questions','Page | question | correct answer | other choices','2 | What does Jake see? | A panda | A fox | A dog')}</>}
  </div><div><h3>Exercises</h3>
  {error&&<p>{error}</p>}
  {lesson&&activityOptions.filter(([a])=>lesson.allowedActivities?.includes(a)).map(([a,icon,title])=>{
  const selected=lesson.defaultActivities!;
- return <div className="wb-option" key={a}><label><input type="checkbox" checked={selected.includes(a)} onChange={e=>patch({activities:e.target.checked?[...selected,a]:selected.filter(v=>v!==a)})}/>{icon} {title}</label><button onClick={()=>show(a)}>Preview</button></div>
+ return <div className="wb-option" key={a}><label><input type="checkbox" checked={selected.includes(a)} onChange={e=>patch({activities:e.target.checked?[...selected,a]:selected.filter(v=>v!==a)})}/>{icon} {sceneTitle(lesson.words,a)||title}</label><button onClick={()=>show(a)}>Preview</button></div>
  })}
  {preview&&lesson&&<LessonPreview lesson={lesson} activity={preview} age={d.age} onClose={()=>show(undefined)}/>}
  <small>Changing content resets exercise suggestions. Published content is public. Use only lesson materials, without student details.</small>
@@ -116,3 +123,4 @@ export default function HomeworkBuilder({book,settings,open}:{book:string;settin
  <button className="primary" disabled={!lesson?.defaultActivities?.length} onClick={publish}>{busy?'Publishing…':'Publish to Materials'}</button></div><p role="status">{msg}</p>
  </div></div></fieldset></details>
 }
+

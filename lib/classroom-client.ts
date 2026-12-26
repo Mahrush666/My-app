@@ -1,3 +1,4 @@
+import {prepareScenes} from './scene-practice';
 import {classroomEndpointForPage,trialClassroomEndpoint} from './classroom-trial';
 import gateway from './classroom-gateway.json';
 import {publicAsset} from './public-runtime';
@@ -20,7 +21,7 @@ export async function classroomRequest<T>(endpoint:string,path:string,data?:unkn
  const custom=(d as {customLessons?:import('../github-pages/lessons').Lesson[]}).customLessons;
  if(Array.isArray(custom)&&custom.length){
   const {lessons}=await import('../github-pages/lessons');
-  for(const item of custom)if(item.id.startsWith('hw-')&&!lessons.some(l=>l.id===item.id)){applyMuseumMedia(item);lessons.push(item);}
+  for(const item of custom)if(item.id.startsWith('hw-')&&!lessons.some(l=>l.id===item.id)){applyMuseumMedia(item);prepareScenes(item);lessons.push(item);}
  }
  return d}
  catch(e){if(e instanceof TypeError||e instanceof Error&&e.name==='AbortError')throw Error('Cannot reach the classroom. Check your connection and try again. 无法连接教室，请重试。');throw e}
@@ -37,3 +38,4 @@ function applyMuseumMedia(lesson:import('../github-pages/lessons').Lesson) {
   if(key==='tour guide' && lesson.title==='Lesson 1 · Getting to the museum')word.picture='lesson-audio/act3-u9/tour-guide.jpg';
  }
 }
+

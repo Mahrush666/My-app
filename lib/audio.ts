@@ -51,7 +51,7 @@ export function recordingPath(text:string){const file=clips[audioKey(text)];retu
 export function audioSource(text:string) { const path=recordingPath(text);return path?publicAsset(path):undefined; }
 function report(message:string,src?:string) { window.dispatchEvent(new CustomEvent('wordquest-audio-error',{detail:{message,src}})); }
 export function stopSpeaking() { generation++;clearPlaybackTimer();player?.pause();if(player)player.currentTime=0;window.speechSynthesis?.cancel();utterance=undefined; }
-export function speak(text:string, recording?:string) {
+export function speak(text:string, recording?:string, repeatPractice=false) {
  if(typeof window==='undefined')return;
  installAudioLifecycle();
  stopSpeaking();const token=generation;const src=recording?publicAsset(recording):audioSource(text);
@@ -62,6 +62,11 @@ export function speak(text:string, recording?:string) {
   player?.remove();player=new Audio();player.className='lesson-audio-player';player.hidden=true;
   player.preload='auto';player.src=src;player.volume=1;player.muted=false;document.body.appendChild(player);
   const audio=player;
+  if(repeatPractice){
+   audio.preservesPitch=true;
+   audio.defaultPlaybackRate=.78;
+   audio.playbackRate=.78;
+  }
   const failed=(message:string)=>{
    if(token!==generation)return;
    generation++;clearPlaybackTimer();audio.pause();
@@ -78,7 +83,7 @@ export function speak(text:string, recording?:string) {
   return;
  }
  if(!window.speechSynthesis){report('No recording for this text yet. 可以先看文字练习。');return;}
- utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.rate=.8;
+ utterance=new SpeechSynthesisUtterance(repeatPractice?text.replace("! — ","!  "):text);utterance.lang='en-US';utterance.rate=repeatPractice ? .63 : .8;
  utterance.voice=window.speechSynthesis.getVoices().find(v=>v.lang.startsWith('en'))||null;
  let started=false;utterance.onstart=()=>{started=true};
  utterance.onend=()=>{if(token===generation)utterance=undefined;};

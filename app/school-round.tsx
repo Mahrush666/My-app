@@ -42,7 +42,7 @@ function SchoolItem({words,w,mode,save,i,advance}:Props&{i:number,w:Word,advance
   const ok=value===(gap?q.answer:w.en);
   set('saving');
   stopSpeaking();
-  try{await save(w,ok);set(ok?'ok':'retry');if(ok)speak(gap?q.full:w.en)}
+  try{await save(w,ok);set(ok?'ok':'retry');if(ok)speak(gap?q.full:w.en,undefined,true)}
   catch{set('error')}
  }
  return <section className="scene-round">
@@ -50,7 +50,7 @@ function SchoolItem({words,w,mode,save,i,advance}:Props&{i:number,w:Word,advance
  {!listen&&<img src={w.picture} alt="Classroom object"/>}
  {learn&&<strong style={{fontSize:32}}>{w.en}</strong>}
  {gap&&<p>{done?q.full:q.prompt}</p>}
- {(learn||listen||gap)&&<button className="primary" onClick={()=>speak(gap?q.full:w.en)}>🔊 {gap?'Hint 提示':'Listen 听一听'}</button>}
+ {(learn||listen||gap)&&<button className="primary" onClick={()=>speak(gap?q.full:w.en,undefined,true)}>🔊 {gap?'Hint 提示':'Listen and repeat 跟读'}</button>}
  {!learn&&<div className={listen?'scene-images':'scene-buttons'}>{choices.map((v,n)=>
   <button disabled={busy||done} key={v} onClick={()=>void choose(v)}>{listen?<img src={words.find(x=>x.en===v)?.picture} alt={'Picture '+(n+1)}/>:v}</button>)}</div>}
  <div role="status">{done?'✓ '+(gap?q.full:w.en):state==='retry'?'Try again 再试一次':state==='error'?'Could not save. Try again. 请重试。':''}</div>

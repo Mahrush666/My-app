@@ -106,7 +106,7 @@ export async function card(svg:SVGSVGElement,d:Dino){
  }
  return canvas.toDataURL('image/png');
 }
-export default function Dinosaur(){
+export default function Dinosaur({onFinish}:{onFinish?:()=>void}={}){
  const [d,set]=useState(initial),[png,show]=useState(''),[error,warn]=useState(''),[busy,wait]=useState(false);
  const ref=useRef<HTMLDivElement>(null);
  useEffect(()=>()=>stopSpeaking(),[]);
@@ -134,7 +134,7 @@ export default function Dinosaur(){
  <a download="My-Dinosaur.png" href={png}>Save image 保存图片</a>
  {typeof navigator.share==='function'&&<button onClick={share}>Share 分享</button>}
  <button onClick={()=>{show('');warn('')}}>Edit 修改</button>
- <button className="go" onClick={()=>window.dispatchEvent(new CustomEvent('wordquest-exercise-finished',{detail:{kind:'exercise'}}))}>Finish 完成</button></>:
+ <button className="go" onClick={onFinish??(()=>window.dispatchEvent(new CustomEvent('wordquest-exercise-finished',{detail:{kind:'exercise'}})))}>Finish 完成</button></>:
  <><div ref={ref}><Picture d={d}/></div>
  <fieldset disabled={busy}>
  <label>Name 名字 <input maxLength={14} value={d.name} onChange={e=>update({name:e.target.value})}/></label>

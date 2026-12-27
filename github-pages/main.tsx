@@ -1,3 +1,6 @@
+import school from './beehive-school.json';
+import {generate,type Template} from '../lib/homework-template';
+import {prepareScenes} from '../lib/scene-practice';
 import CourseInfo from './course-info';
 import {usePublishedLessons} from '../lib/published-lessons';
 import {classroomRequest,configuredEndpoint,sessionSaved} from '../lib/classroom-client';
@@ -63,6 +66,15 @@ function App() {
 function Root(){
  const [route,setRoute]=useState(location.hash);
  useEffect(()=>{const change=()=>setRoute(location.hash);window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[]);
+ if(route==='#view=beehive1-u1-l1'){
+  const lesson=prepareScenes(generate(school as Template,[],'hw-beehive1-u1-l1'));
+  return <main className="app learning-app">
+   <header className="top"><a className="brand" href="./">✦ Word<span className="brand-accent">Quest</span></a></header>
+   <p className="eyebrow">Beehive 1 · Unit 1 · At school</p>
+   <h2>Lesson 1 · Classroom objects</h2>
+   <Practice unitId={lesson.id} vocabulary={lesson.words} readings={[]} sentencePractice={lesson.sentencePractice} activities={lesson.defaultActivities} age={lesson.defaultAge}/>
+  </main>;
+ }
  return <App key={route}/>;
 }
 createRoot(document.getElementById('root')!).render(<Root/>);

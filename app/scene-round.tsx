@@ -1,5 +1,6 @@
 import Dinosaur from './dinosaur';
-import {isMaker} from '../lib/scene-practice';
+import SchoolRound from './school-round';
+import {isSchool,isMaker} from '../lib/scene-practice';
 import Trip from './trip';
 import {isTrip,tripModes,tripSound} from '../lib/trip';
 import type {ActivityId} from '../lib/unit-activities';
@@ -16,6 +17,7 @@ export default function SceneRound({words,mode,save}:{words:Word[],mode:string,s
  const [queue]=useState(()=>shuffle([...words]));
  const [even]=useState(()=>Math.random()<.5);
  const [index,next]=useState(0);
+ if(isSchool(words))return <SchoolRound key={mode} {...{words,mode,save}}/>;
  if(isMaker(words)&&mode==="look-listen")return <Dinosaur/>;
  if(isTrip(words))return <Trip words={words} step={tripModes.indexOf(mode as ActivityId)} save={save} play={s=>speak(s,tripSound(s))} stop={stopSpeaking} asset={publicAsset} finish={()=>window.dispatchEvent(new CustomEvent('wordquest-exercise-finished',{detail:{kind:'exercise'}}))}/>;
  const word=queue[index];

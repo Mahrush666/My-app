@@ -6,7 +6,10 @@ export const scenePrefix='Sentence practice · ';
 export const sceneModes:ActivityId[]=['sound-picture','picture-listen','word-choice','word-sound','sentence-build','sentence-speak'];
 export const makerModes:ActivityId[]=['sound-picture','picture-listen','sentence-build','look-listen'];
 export const isMaker=(words:Word[])=>words[0]?.category===scenePrefix+'Create my dinosaur';
+export const schoolModes:ActivityId[]=['look-listen','sound-picture','word-choice','picture-listen','sentence-build'];
+export const isSchool=(words:Word[])=>words[0]?.category==='Classroom objects'&&words.every(w=>w.picture&&['clock','door','board','window','desk','bin','cupboard','chair'].includes(w.en));
 export function sceneTitle(words:Word[],mode:string){
+ if(isSchool(words))return ['Look & listen','Listen and choose','Choose the word','Fill the gap','Unscramble'][schoolModes.indexOf(mode as ActivityId)]||'';
  if(isMaker(words)&&mode==="look-listen")return "Create my dinosaur";
  if(isTrip(words))return tripLabels[tripModes.indexOf(mode as ActivityId)]||'';
  if(!words[0]?.category?.startsWith(scenePrefix))return '';
@@ -19,6 +22,14 @@ export function sceneClip(text:string){
  return 'lesson-audio/'+([19,21,25,27,28,29,30].includes(i)?'act3-u9/'+text:'dino/'+i)+'.mp3';
 }
 export function prepareScenes(l:Lesson){
+ if(isSchool(l.words)){
+  l.allowedActivities=[...schoolModes];
+  for(const s of l.sentencePractice||[]){
+   const target=l.words.find(w=>s.text.toLowerCase().split(/[^a-z]+/).includes(w.en));
+   if(target)s.picture=target.picture;
+  }
+  return l;
+ }
  if(isTrip(l.words)){
   l.allowedActivities=[...tripModes];
   l.words.forEach(w=>{w.recording=tripSound(w.sentence)});

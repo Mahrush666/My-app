@@ -1,5 +1,6 @@
 import {tripTitle,isTrip} from '../lib/trip';
-import {sceneTitle} from '../lib/scene-practice';
+import school from './beehive-school.json';
+import {isSchool,sceneTitle} from '../lib/scene-practice';
 import {sceneModes,scenePrefix,prepareScenes,validateScenes,sceneDraft} from '../lib/scene-practice';
 import {useState} from 'react';
 import {blankTemplate,generate,type Template} from '../lib/homework-template';
@@ -28,7 +29,8 @@ async function picture(file:File){
  return canvas.toDataURL('image/jpeg',.78);
 }
 export default function HomeworkBuilder({book,settings,open}:{book:string;settings:Settings;open:(l:Lesson)=>void}){
- const [d,set]=useState<Template>({...blankTemplate,book});
+ const atSchool=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('lesson')==='beehive1-u1-l1';
+ const [d,set]=useState<Template>(()=>atSchool?school as Template:{...blankTemplate,book});
  const [msg,status]=useState(''),[busy,wait]=useState(false);
  const [preview,show]=useState<ActivityId>();
  const [reference,attach]=useState('');
@@ -42,7 +44,7 @@ export default function HomeworkBuilder({book,settings,open}:{book:string;settin
  let generated:Lesson|undefined,error='';
  const scene=d.title.startsWith(scenePrefix);
  const draft=scene?sceneDraft(d):d;
- try{generated=generate(draft,lessons);if(d.title===tripTitle){if(!isTrip(generated.words))throw Error("Use the original destinations or change the topic.");prepareScenes(generated);}if(scene){validateScenes(generated);prepareScenes(generated);generated.defaultActivities=d.activities??generated.allowedActivities??sceneModes}}catch(e){generated=undefined;error=(e as Error).message}
+ try{generated=generate(draft,lessons);if(isSchool(generated.words)){prepareScenes(generated);generated.defaultActivities=d.activities??generated.allowedActivities}if(d.title===tripTitle){if(!isTrip(generated.words))throw Error("Use the original destinations or change the topic.");prepareScenes(generated);}if(scene){validateScenes(generated);prepareScenes(generated);generated.defaultActivities=d.activities??generated.allowedActivities??sceneModes}}catch(e){generated=undefined;error=(e as Error).message}
  const lesson=generated;
  function save(){try{localStorage.setItem(localKey,JSON.stringify(d));status('Draft saved on this device.')}catch{status('Storage full. Download the template instead.')}}
  function load(json:string){
@@ -80,8 +82,11 @@ export default function HomeworkBuilder({book,settings,open}:{book:string;settin
    <input type="file" accept="image/*" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const url=await picture(f);set(prev=>({...prev,activities:null,images:{...prev.images,[k]:url}}))}catch{status('Unable to read picture.')}}}/></label>
   })}</details>}</div>
  }
- return <details className="wq-builder"><summary>Homework builder & coverage</summary>
+ return <details className="wq-builder" open={atSchool||undefined}><summary>Homework builder & coverage</summary>
  <fieldset disabled={busy}>
+ {atSchool&&d.title===school.title&&<div className="wb-row"><strong>Beehive 1 · At school · Classroom objects</strong>
+ {existing.some(l=>l.title===lesson?.title)?<span>Already published 已发布</span>:<button className="primary" disabled={!lesson||busy} onClick={publish}>{busy?'Publishing…':'Publish lesson 1 发布课程'}</button>}
+ <span role="status">{msg}</span></div>}
  <div className="wb-row">
  <label>Book<input list="wb-books" value={d.book} onChange={e=>patch({book:e.target.value,unitTitle:''})}/></label>
  <datalist id="wb-books">{books.map(b=><option key={b}>{b}</option>)}</datalist>

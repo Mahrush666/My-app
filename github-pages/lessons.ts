@@ -16,6 +16,7 @@ import {act3Unit7Lesson5} from './act3-u7-lesson5';
 import {smartPhonics2Unit4} from './smart-phonics2-u4';
 import {smartPhonics2Unit5} from './smart-phonics2-u5';
 import {smartPhonics2Unit6} from './smart-phonics2-u6';
+import {smartPhonics2CvcTest} from './smart-phonics2-cvc-test';
 import {aiCourseLesson1} from './ai-course-lesson1';
 import {myPalsBasicNumbers,myPalsTeenNumbers} from './my-pals-basic-numbers';
 import {starterUnit9Lesson1} from './pu-starter-u9-lesson1';
@@ -99,6 +100,7 @@ export const lessons: Lesson[] = ([
  smartPhonics2Unit4,
  smartPhonics2Unit5,
  smartPhonics2Unit6,
+ smartPhonics2CvcTest,
  myPalsBasicNumbers,
  myPalsTeenNumbers,
  powerUp1Unit2Vocabulary,

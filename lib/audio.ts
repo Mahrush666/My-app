@@ -54,6 +54,9 @@ export function stopSpeaking() { generation++;clearPlaybackTimer();player?.pause
 export function speak(text:string, recording?:string, repeatPractice=false) {
  if(typeof window==='undefined')return;
  installAudioLifecycle();
+ // This word was recorded at teaching speed with an audible final /k/.
+ const slowClock=repeatPractice&&audioKey(text).replace(/[.!?]$/,'')==='clock';
+ if(slowClock)recording='beehive/clock-k.mp3';
  stopSpeaking();const token=generation;const src=recording?publicAsset(recording):audioSource(text);
  window.dispatchEvent(new CustomEvent('wordquest-audio-clear'));
  if(document.visibilityState==='hidden')return;
@@ -62,7 +65,7 @@ export function speak(text:string, recording?:string, repeatPractice=false) {
   player?.remove();player=new Audio();player.className='lesson-audio-player';player.hidden=true;
   player.preload='auto';player.src=src;player.volume=1;player.muted=false;document.body.appendChild(player);
   const audio=player;
-  if(repeatPractice){
+  if(repeatPractice&&!slowClock){
    audio.preservesPitch=true;
    audio.defaultPlaybackRate=.78;
    audio.playbackRate=.78;

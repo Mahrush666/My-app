@@ -1,0 +1,23 @@
+.cvc-assessment{max-width:680px;margin:1rem auto;padding:clamp(1rem,4vw,2rem);border:1px solid #ddd9ed;border-radius:24px;background:#fff;display:flex;flex-direction:column;gap:1rem;color:#24213a}
+.cvc-assessment h2{font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.3;margin:.4rem 0}
+.cvc-assessment h2 small{display:block;font-size:.7em;font-weight:500;color:#59556e;margin-top:.4rem}
+.cvc-assessment button{min-height:48px}
+.cvc-test-intro{text-align:center;display:grid;justify-items:center;gap:.7rem}
+.cvc-test-intro>span{font-size:3rem}
+.cvc-test-intro p{margin:.2rem 0;max-width:42ch}
+.cvc-test-intro .primary{margin-top:1rem}
+.cvc-test-top{display:flex;justify-content:space-between;gap:.5rem;font-weight:700;color:#514481}
+.cvc-assessment progress{width:100%;height:10px;accent-color:#7967ce}
+.cvc-test-word{font-size:clamp(3rem,16vw,6rem);font-weight:800;letter-spacing:.08em;text-align:center;padding:1.5rem .5rem;background:#f3f0ff;border-radius:18px}
+.cvc-test-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.cvc-test-choices button,.cvc-test-tiles button{border:2px solid #d8d1f4;border-radius:14px;background:#f8f6ff;font-weight:750;font-size:clamp(1.1rem,4vw,1.7rem);padding:.6rem;display:flex;align-items:center;justify-content:center;gap:.35rem}
+.cvc-test-choices button:has(svg){flex-direction:column;font-size:.95rem}
+.cvc-test-choices button.selected,.cvc-test-choices button[aria-pressed="true"]{border-color:#644fc4;background:#e8e0ff}
+.cvc-test-choices button:disabled,.cvc-test-tiles button:disabled{opacity:.55}
+.cvc-test-listen{align-self:center;display:flex;align-items:center;justify-content:center;gap:.6rem;border-radius:14px;padding:.7rem 1rem;background:#eee9ff;font-weight:700}
+.cvc-test-slots{display:flex;justify-content:center;gap:.55rem}.cvc-test-slots span{display:grid;place-items:center;width:3.5rem;height:3.7rem;border-bottom:4px solid #7967ce;font-size:2.4rem;font-weight:800}
+.cvc-test-tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:.55rem}.cvc-test-tiles button{min-width:3.5rem}
+.cvc-test-message{min-height:1.4em;text-align:center;color:#4d3d87}
+.cvc-test-results{text-align:center;align-items:center}.cvc-test-score{font-size:3rem;color:#533daf}.cvc-unit-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;width:100%;text-align:left}
+.cvc-unit-results>div{display:flex;justify-content:space-between;gap:.5rem;padding:.75rem;border-radius:10px;background:#eaf8f3}.cvc-unit-results>.cvc-unit-review{background:#fff1d7}
+@media(max-width:460px){.cvc-unit-results{grid-template-columns:1fr}.cvc-test-choices{gap:.35rem}.cvc-test-choices button{padding:.35rem}}

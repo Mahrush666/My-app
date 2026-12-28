@@ -14,7 +14,7 @@ const tasks=[
  [15,16,17,18,19,20],
  [4,12,8,22,26,16,19,23]
 ];
-export const tripLessons:Lesson[]=['Look & listen','Choose the forecast','Plan a trip','Sound detective','Weather challenge'].map((name,n)=>{
+export const tripLessons:Lesson[]=['What day is it today?','Choose the forecast','Plan a trip','Sound detective','Weather challenge'].map((name,n)=>{
  const id='act3-u4-lesson'+(n+1),lessonTitle='Lesson '+(n+1)+' · '+name;
  const questions=tasks[n].map((k,i)=>{
   const report=k>=20,part=n===2?i%3:2;

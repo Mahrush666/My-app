@@ -29,7 +29,8 @@ export default function PicturePractice({mode,vocabulary,progress,allCards=false
  // eslint-disable-next-line react-hooks/set-state-in-effect
  const alternatives=vocabulary.filter(x=>x.en!==w.en);
  const matching=alternatives.filter(x=>x.pictureListening?.question===w.pictureListening?.question);
- const pool=mode==='picture-listen'&&w.pictureListening&&matching.length>=3?matching:alternatives;
+ const tripGroup=w.id?.startsWith('act3-u4-')?alternatives.filter(x=>x.category===w.category):[];
+ const pool=mode==='picture-listen'&&tripGroup.length>=2?tripGroup:mode==='picture-listen'&&w.pictureListening&&matching.length>=3?matching:alternatives;
  setChoices(shuffle([w,...shuffle(pool).slice(0,3)]));setSelected(-1);setResult(null);setMessage('');setTranscript('');setUrl('')},[w,vocabulary]);
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
  function stop(){if(timer.current)clearTimeout(timer.current);if(recorder.current?.state==='recording')recorder.current.stop();stream.current?.getTracks().forEach(t=>t.stop());setRecording(false)}

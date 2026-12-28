@@ -3,7 +3,7 @@ export const tripWords=["Monday","Tuesday","Wednesday","Thursday","Friday","Satu
 const zh=["星期一","星期二","星期三","星期四","星期五","星期六","星期日","北京","上海","成都","晴天","雨天","多云","刮风","下雪"];
 export const symbols=["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","🏯","🏙️","🐼","☀️","🌧️","☁️","💨","🌨️","🚐","💦","📦","✅","🦓","👑"];
 const clip=(i:number)=>'lesson-audio/act3-trip/'+i+'.m4a';
-const picture=(i:number)=>'lessons/act3-trip/'+i+'.svg';
+const picture=(i:number)=>'lessons/act3-trip/card-'+i+'.svg';
 const days=tripWords.slice(0,7),cities=tripWords.slice(7,10),weather=tripWords.slice(10,15);
 export const forecast=days.map((day,i)=>[day,cities[[0,1,2,0,1,2,0][i]],weather[i%5]]);
 const sounds=['v','w','x','y','z','qu'];
@@ -29,10 +29,22 @@ export const tripLessons:Lesson[]=['What day is it today?','Choose the forecast'
   }
   return {id:id+'-'+i,scene:'',text:tripWords[k],options,answer,explanation:options[answer]};
  });
- const acts:NonNullable<Lesson['defaultActivities']>=n===0?['look-listen','sound-picture']:n===2||n===4?['story-quiz','sentence-speak']:['story-quiz'];
+ const acts:NonNullable<Lesson['defaultActivities']>=['look-listen','sound-picture','picture-listen'];
+ if(n>0)acts.push('story-quiz');
+ if(n===2||n===4)acts.push('sentence-speak');
+ const cards=n===3?[15,16,17,18,19,20]:n===2||n===4?days.map((_,i)=>20+i):
+  n===1?[10,11,12,13,14,7,8,9,0,1,2,3,4,5,6]:zh.map((_,i)=>i);
  return {id,book:'ACT3',unit:{id:'act3-u4',number:4,title:'Unit 4 · Going on a Trip'},title:'Unit 4 · '+lessonTitle,lessonTitle,
  defaultAge:'6–12',defaultActivities:acts,allowedActivities:acts,readings:[],
- words:n?[]:zh.map((label,i)=>({id:id+'-'+i,en:tripWords[i],zh:label,icon:symbols[i],picture:picture(i),category:i<7?'Days':i<10?'Cities':'Weather',sentence:tripWords[i],recording:clip(i),sentenceRecording:clip(i)})),
+ words:cards.map(i=>{
+  const report=(n===2||n===4),phonics=n===3;
+  const label=report?forecast[i-20].map(w=>zh[tripWords.indexOf(w)]).join(' · '):
+   phonics?['面包车','湿的','盒子','是的','动物园','女王'][i-15]:zh[i];
+  const en=tripWords[i],recording=clip(i);
+  return {id:id+'-'+i,en,zh:label,icon:report?'':symbols[i],picture:picture(report?i-5:phonics?i+7:i),
+   category:report?'Forecast':phonics?'Sounds':i<7?'Days':i<10?'Cities':'Weather',
+   sentence:en,recording,sentenceRecording:recording};
+ }),
  sentencePractice:acts.includes('sentence-speak')?(n===4?[6]:[0,1,2,3,4,5,6]).map(i=>({id:id+'-say-'+i,text:tripWords[20+i],picture:picture(15+i),prompt:tripWords[28],hideWritten:true,recording:clip(20+i),promptRecording:clip(28)})):undefined,
  readingStory:n?{title:name,quizTitle:name,scenes:[],questions,orders:[],recordings:Object.fromEntries(tasks[n].map(k=>[tripWords[k],clip(k)]))}:undefined};
 });

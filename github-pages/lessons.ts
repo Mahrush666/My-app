@@ -1,3 +1,4 @@
+import {kellySit} from './kelly-sit';
 import {tripLessons} from './act3-trip';
 import {powerUp1Unit8LiteraturePractice} from './pu1-u8-literature-practice';
 import {bobBooksSet1Dot} from './bob-books-set1-dot';
@@ -73,6 +74,7 @@ const actionWords: Word[] = [
  ['climb','爬','🧗'],['swim','游泳','🏊'],['walk','走','🚶'],['jump','跳','🤸'],['run','跑','🏃'],
 ].map(([en,zh,icon])=>({id:'pu-starter-u7-'+en,en,zh,icon,picture:'lessons/pu-starter-u7-lesson1/'+en+'.webp',category:'Free time',sentence:'I can '+en+'.'}));
 export const lessons: Lesson[] = ([
+ kellySit,
  phonicsBasicsPairs,
  bobBooksSet1Dot,
  sportsActionsDungeon,
